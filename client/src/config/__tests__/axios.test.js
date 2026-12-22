@@ -4,6 +4,7 @@ import api from "../axios";
 const mock = new MockAdapter(api);
 
 afterEach(() => {
+  localStorage.clear();
   mock.reset();
 });
 
@@ -135,5 +136,60 @@ describe("Axios interceptor – token refresh", () => {
       writable: true,
       value: originalLocation,
     });
+  });
+});
+
+describe("Axios interceptor – keeping people logged in", () => {
+  const refreshCalls = () =>
+    mock.history.post.filter(({ url }) => url === "/api/auth/refresh");
+  const accountCheck = () =>
+    api.get("/api/auth/me", { skipAuthRedirect: true });
+
+  test("many expired requests share one refresh with a body the server accepts", async () => {
+    mock.onPost("/api/auth/refresh").reply(200, { success: true });
+    ["/a", "/b", "/c"].forEach((url) =>
+      mock.onGet(url).replyOnce(401).onGet(url).reply(200, url),
+    );
+
+    const answers = await Promise.all(["/a", "/b", "/c"].map((url) => api.get(url)));
+
+    expect(answers.map(({ data }) => data)).toEqual(["/a", "/b", "/c"]);
+    expect(refreshCalls()).toHaveLength(1);
+    expect(refreshCalls()[0].data).toBe("{}");
+  });
+
+  test("the account check of a guest never asks for a refresh", async () => {
+    mock.onGet("/api/auth/me").reply(401);
+
+    await expect(accountCheck()).rejects.toThrow();
+    expect(refreshCalls()).toHaveLength(0);
+  });
+
+  test("the account check renews an expired login", async () => {
+    mock.onPost("/api/auth/refresh").reply(200, { success: true });
+    mock
+      .onGet("/api/auth/me")
+      .replyOnce(200, { user: { id: "u1" } })
+      .onGet("/api/auth/me")
+      .replyOnce(401)
+      .onGet("/api/auth/me")
+      .reply(200, { user: { id: "u1" } });
+
+    await accountCheck();
+    const { data } = await accountCheck();
+
+    expect(data.user.id).toBe("u1");
+    expect(refreshCalls()).toHaveLength(1);
+  });
+
+  test("a login that ended for good is only tried once", async () => {
+    localStorage.setItem("athena-session", "1");
+    mock.onGet("/api/auth/me").reply(401);
+    mock.onPost("/api/auth/refresh").reply(401);
+
+    await expect(accountCheck()).rejects.toThrow();
+    await expect(accountCheck()).rejects.toThrow();
+
+    expect(refreshCalls()).toHaveLength(1);
   });
 });

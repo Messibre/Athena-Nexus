@@ -192,7 +192,7 @@ export const createUser = async (req, res) => {
 export const getUsers = async (req, res) => {
   try {
     const users = await User.find({ role: "member" })
-      .select("-password_hash")
+      .select("-password_hash -refreshTokens")
       .sort({ created_at: -1 });
     res.json(users);
   } catch (error) {
@@ -324,6 +324,8 @@ export const resetUserPassword = async (req, res) => {
     }
 
     user.password_hash = newPassword;
+    // A new password also ends every login that is still open.
+    user.refreshTokens = [];
     await user.save();
 
     res.json({ message: "Password reset successfully" });

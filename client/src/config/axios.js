@@ -1,4 +1,5 @@
 import axios from "axios";
+import { forgetSession, hadSession, rememberSession } from "./session";
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || "";
 
@@ -72,24 +73,58 @@ const api = axios.create({
   },
 });
 
+const ACCOUNT_CHECK = "/api/auth/me";
+const PROVES_LOGIN = [ACCOUNT_CHECK, "/api/auth/login", "/api/auth/signup"];
+
+const sendRefresh = () =>
+  // Express refuses a body of null, so this has to be an empty object.
+  api.post("/api/auth/refresh", {}, { skipAuthRedirect: true });
+
+// The server ends every login of a team when one refresh token arrives twice. So
+// all requests of this page share one refresh, and other tabs wait for their turn.
+let refreshing = null;
+const renewSession = () => {
+  refreshing =
+    refreshing ||
+    (navigator.locks
+      ? navigator.locks.request("athena-refresh", sendRefresh)
+      : sendRefresh()
+    )
+      .catch((error) => {
+        if (error.response?.status === 401) forgetSession();
+        throw error;
+      })
+      .finally(() => {
+        refreshing = null;
+      });
+  return refreshing;
+};
+
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (PROVES_LOGIN.includes(response.config?.url)) rememberSession();
+    return response;
+  },
   async (error) => {
     const originalRequest = error.config || {};
 
+    const mayRenew =
+      !originalRequest.skipAuthRedirect ||
+      (originalRequest.url === ACCOUNT_CHECK && hadSession());
+
     if (
       error.response?.status === 401 &&
-      !originalRequest.skipAuthRedirect &&
+      mayRenew &&
       !originalRequest._retry &&
       !originalRequest.url?.includes("/api/auth/refresh")
     ) {
       originalRequest._retry = true;
 
       try {
-        await api.post("/api/auth/refresh", null, { skipAuthRedirect: true });
+        await renewSession();
         return api(originalRequest);
       } catch {
-        window.location.href = "/login";
+        if (!originalRequest.skipAuthRedirect) window.location.href = "/login";
         error.normalizedMessage = getApiErrorMessage(error);
         return Promise.reject(error);
       }

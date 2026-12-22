@@ -179,6 +179,9 @@ describe("getUsers", () => {
     await controller.getUsers(req, res);
 
     expect(User.find).toHaveBeenCalledWith({ role: "member" });
+    expect(User.find.mock.results[0].value.select).toHaveBeenCalledWith(
+      "-password_hash -refreshTokens",
+    );
     expect(res.json).toHaveBeenCalledWith(users);
   });
 
@@ -366,6 +369,7 @@ describe("resetUserPassword", () => {
 
     mockUserInstance = {
       _id: "u123",
+      refreshTokens: [{ tokenHash: "open-login" }],
       save: jest.fn().mockResolvedValue(mockUserInstance),
     };
     User.findById.mockResolvedValue(mockUserInstance);
@@ -385,6 +389,7 @@ describe("resetUserPassword", () => {
 
     expect(User.findById).toHaveBeenCalledWith("u123");
     expect(mockUserInstance.password_hash).toBe("NewPass123");
+    expect(mockUserInstance.refreshTokens).toEqual([]);
     expect(mockUserInstance.save).toHaveBeenCalledTimes(1);
     expect(res.json).toHaveBeenCalledWith({
       message: "Password reset successfully",
