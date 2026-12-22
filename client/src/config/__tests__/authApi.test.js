@@ -35,16 +35,16 @@ describe("authApi", () => {
     });
   });
 
-  test("logout calls POST /api/auth/logout with null and skipAuthRedirect", () => {
+  test("logout calls POST /api/auth/logout with an empty object and skipAuthRedirect", () => {
     logout();
-    expect(api.post).toHaveBeenCalledWith("/api/auth/logout", null, {
+    expect(api.post).toHaveBeenCalledWith("/api/auth/logout", {}, {
       skipAuthRedirect: true,
     });
   });
 
-  test("refresh calls POST /api/auth/refresh with null and skipAuthRedirect", () => {
+  test("refresh calls POST /api/auth/refresh with an empty object and skipAuthRedirect", () => {
     refresh();
-    expect(api.post).toHaveBeenCalledWith("/api/auth/refresh", null, {
+    expect(api.post).toHaveBeenCalledWith("/api/auth/refresh", {}, {
       skipAuthRedirect: true,
     });
   });
