@@ -2,7 +2,6 @@ import React, { useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Crown, Medal, Sparkles, Trophy } from "lucide-react";
-import Navbar from "../components/Navbar";
 import { fetchActiveWeek, fetchLeaderboard } from "../redux/thunks/weeksThunks";
 import { fetchMySubmissions } from "../redux/thunks/submissionsThunks";
 import {
@@ -82,7 +81,6 @@ const Dashboard = () => {
         data-theme={theme}
         className={`secondary-page-shell min-h-screen font-['Manrope'] ${theme === "dark" ? "bg-[#0a0514] text-slate-300" : "bg-slate-50 text-slate-700"}`}
       >
-        <Navbar />
         <div className="secondary-page-bg-layer" />
         <div className="relative z-10 h-[70vh] flex items-center justify-center text-[11px] font-black uppercase tracking-[0.35em] opacity-40">
           Loading...
@@ -96,7 +94,6 @@ const Dashboard = () => {
       data-theme={theme}
       className={`secondary-page-shell min-h-screen font-['Manrope'] ${theme === "dark" ? "bg-[#0a0514] text-slate-300" : "bg-slate-50 text-slate-700"}`}
     >
-      <Navbar />
 
       <div className="secondary-page-bg-layer" />
 

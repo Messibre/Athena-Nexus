@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import Navbar from "../components/Navbar";
 import { changePassword, fetchMe } from "../redux/thunks/authThunks";
 import { updateUserProfile } from "../redux/thunks/usersThunks";
 import { selectUser } from "../redux/selectors/authSelectors";
@@ -382,7 +381,6 @@ const Settings = () => {
       data-theme={theme}
       className={`secondary-page-shell min-h-screen font-['Manrope'] ${theme === "dark" ? "bg-[#0a0514] text-slate-300" : "bg-slate-50 text-slate-700"}`}
     >
-      <Navbar />
 
       <div className="secondary-page-bg-layer" />
 

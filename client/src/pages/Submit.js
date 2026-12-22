@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-import Navbar from "../components/Navbar";
 import { fetchWeeks } from "../redux/thunks/weeksThunks";
 import {
   fetchSubmissionById,
@@ -196,7 +195,6 @@ const Submit = () => {
       data-theme={theme}
       className={`secondary-page-shell min-h-screen font-['Manrope'] ${theme === "dark" ? "bg-[#0a0514] text-slate-300" : "bg-slate-50 text-slate-700"}`}
     >
-      <Navbar />
 
       <div className="secondary-page-bg-layer" />
 

@@ -1,0 +1,84 @@
+import React, { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Button, Notice } from "./ui";
+
+const CONSENT_KEY = "cookieConsent.v1";
+
+const hasConsent = () => {
+  try {
+    return Boolean(localStorage.getItem(CONSENT_KEY));
+  } catch {
+    return true;
+  }
+};
+
+// The one place for messages that float over a page. They stack, so they can
+// never cover each other. The landing page stays free of the cookie message.
+const AppNotices = () => {
+  const { pathname } = useLocation();
+  const [error, setError] = useState(null);
+  const [consented, setConsented] = useState(hasConsent);
+
+  useEffect(() => {
+    const onAppError = (event) =>
+      setError({
+        title: event.detail?.title || "Something went wrong",
+        message: event.detail?.message || "Please try again.",
+      });
+    window.addEventListener("app:error", onAppError);
+    return () => window.removeEventListener("app:error", onAppError);
+  }, []);
+
+  useEffect(() => setError(null), [pathname]);
+
+  const accept = () => {
+    try {
+      localStorage.setItem(CONSENT_KEY, "accepted");
+    } catch {
+      // The message comes back next time when storage is blocked.
+    }
+    setConsented(true);
+  };
+
+  const showCookies = !consented && pathname !== "/";
+  if (!error && !showCookies) return null;
+
+  return (
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[90] p-3 sm:p-5">
+      <div className="pointer-events-auto mx-auto flex max-w-xl flex-col gap-3">
+        {error && (
+          <Notice
+            tone="bad"
+            title={error.title}
+            onClose={() => setError(null)}
+          >
+            {error.message}
+          </Notice>
+        )}
+        {showCookies && (
+          <section
+            aria-label="Cookies"
+            className="flex items-center justify-between gap-4 rounded border border-edge bg-raised p-3 text-sm sm:p-4 sm:text-base"
+          >
+            <p>
+              We only use cookies to keep you logged in and safe. See our{" "}
+              <Link to="/privacy" className="link">
+                privacy
+              </Link>{" "}
+              and{" "}
+              <Link to="/terms" className="link">
+                terms
+              </Link>{" "}
+              pages.
+            </p>
+            <Button onClick={accept} className="shrink-0">
+              Accept
+            </Button>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default AppNotices;

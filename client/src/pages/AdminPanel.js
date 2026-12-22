@@ -19,7 +19,6 @@ import {
   Link as LinkIcon,
   MessageSquare,
 } from "lucide-react";
-import Navbar from "../components/Navbar";
 
 import {
   fetchAdminWeeks,
@@ -331,7 +330,6 @@ const AdminPanel = () => {
     <div
       className={`secondary-page-shell min-h-screen transition-colors duration-300 font-['Manrope'] ${styles.bg} ${styles.textMain}`}
     >
-      <Navbar />
 
       <div className="secondary-page-bg-layer" />
 

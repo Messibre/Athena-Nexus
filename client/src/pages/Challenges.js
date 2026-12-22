@@ -11,7 +11,6 @@ import {
   ExternalLink,
   Github,
 } from "lucide-react";
-import Navbar from "../components/Navbar";
 import { fetchWeeks } from "../redux/thunks/weeksThunks";
 import { fetchMySubmissions } from "../redux/thunks/submissionsThunks";
 import { fetchAdminSubmissions } from "../redux/thunks/adminThunks";
@@ -116,7 +115,6 @@ const Challenges = () => {
 
   return (
     <div className="challenges-page secondary-page-shell" data-theme={theme}>
-      <Navbar />
       <div className="secondary-page-bg-layer" />
 
       <div className="challenges-layout">

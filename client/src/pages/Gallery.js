@@ -10,7 +10,6 @@ import {
   Search,
   Filter,
 } from "lucide-react";
-import Navbar from "../components/Navbar";
 import {
   fetchWeekById,
   fetchWeekSubmissions,
@@ -297,7 +296,6 @@ const Gallery = () => {
       data-theme={theme}
       className={`secondary-page-shell min-h-screen transition-colors duration-300 font-['Manrope'] ${styles.bg}`}
     >
-      <Navbar />
 
       <div className="secondary-page-bg-layer" />
 

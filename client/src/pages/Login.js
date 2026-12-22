@@ -3,7 +3,6 @@ import { useNavigate, Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Github, LogIn, Chrome } from "lucide-react";
 import { login } from "../redux/thunks/authThunks";
-import Navbar from "../components/Navbar";
 import MiniModal from "../components/MiniModal";
 import { selectAuthActionLoading } from "../redux/selectors/authSelectors";
 import { selectTheme } from "../redux/selectors/themeSelectors";
@@ -60,7 +59,6 @@ const Login = () => {
       data-theme={theme}
       className={`secondary-page-shell min-h-screen font-['Manrope'] ${theme === "dark" ? "bg-[#0a0514] text-slate-300" : "bg-slate-50 text-slate-700"}`}
     >
-      <Navbar />
 
       <div className="secondary-page-bg-layer" />
 

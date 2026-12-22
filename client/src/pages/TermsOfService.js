@@ -1,5 +1,4 @@
 import React from "react";
-import Navbar from "../components/Navbar";
 import { selectTheme } from "./Milestones";
 import { useSelector } from "react-redux";
 
@@ -11,7 +10,6 @@ const TermsOfService = () => {
       data-theme={theme}
       className={`secondary-page-shell min-h-screen ${theme === "dark" ? "bg-[#0a0514] text-slate-300" : "bg-slate-50 text-slate-700"}`}
     >
-      <Navbar />
       <div className="secondary-page-bg-layer" />
       <main className="relative z-10 mx-auto max-w-4xl px-4 pb-16 pt-28">
         <h1 className="mb-6 text-4xl font-black text-[#8b5cf6]">

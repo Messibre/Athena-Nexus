@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { CheckCircle2, ChevronRight, ChevronLeft, Lock } from "lucide-react";
-import Navbar from "../components/Navbar";
 import { selectUser } from "../redux/selectors/authSelectors";
 import { selectIsAuthenticated } from "../redux/selectors/authSelectors";
 import {
@@ -338,7 +337,6 @@ const Milestones = () => {
       data-theme={theme}
       className={`secondary-page-shell min-h-screen transition-colors duration-300 ${theme === "dark" ? "bg-[#0a0514] text-slate-300" : "bg-white text-slate-800"}`}
     >
-      <Navbar />
 
       <div className="secondary-page-bg-layer" />
 
