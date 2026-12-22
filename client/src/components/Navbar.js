@@ -89,7 +89,7 @@ const Navbar = () => {
         menuButton.focus();
       }
     };
-    const wide = window.matchMedia?.("(min-width: 1024px)");
+    const wide = window.matchMedia?.("(min-width: 1280px)");
     const onWide = () => setMenuOpen(false);
 
     document.addEventListener("keydown", onKeyDown);
@@ -146,7 +146,7 @@ const Navbar = () => {
 
         <nav
           aria-label="Main"
-          className="ml-auto hidden items-center gap-3 lg:flex"
+          className="ml-auto hidden items-center gap-3 xl:flex"
         >
           {publicLinks.map(({ to, label }) => (
             <NavLink key={to} to={to} className={barLink}>
@@ -165,7 +165,7 @@ const Navbar = () => {
           )}
         </nav>
 
-        <div className="flex shrink-0 items-center sm:gap-1 lg:ml-4">
+        <div className="flex shrink-0 items-center sm:gap-1 xl:ml-4">
           <button
             type="button"
             onClick={() => dispatch(toggleTheme())}
@@ -195,7 +195,7 @@ const Navbar = () => {
               <Link
                 to="/settings"
                 title={name}
-                className="hidden min-h-touch max-w-[11rem] items-center px-2 text-ink transition-colors hover:text-strong lg:inline-flex"
+                className="hidden min-h-touch max-w-[11rem] items-center px-2 text-ink transition-colors hover:text-strong xl:inline-flex"
               >
                 <span className="truncate">{name}</span>
                 <span className="sr-only">, settings</span>
@@ -203,7 +203,7 @@ const Navbar = () => {
               <Button
                 variant="quiet"
                 onClick={handleLogout}
-                className="hidden lg:inline-flex"
+                className="hidden xl:inline-flex"
               >
                 Log out
               </Button>
@@ -214,7 +214,7 @@ const Navbar = () => {
             ref={menuButtonRef}
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
-            className={`${iconButton} -mr-3 lg:hidden`}
+            className={`${iconButton} -mr-3 xl:hidden`}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             aria-controls="site-menu"
@@ -232,7 +232,7 @@ const Navbar = () => {
         <div
           id="site-menu"
           ref={menuRef}
-          className="absolute inset-x-0 top-full h-[calc(100dvh-4.25rem)] overflow-y-auto border-t border-line bg-page lg:hidden"
+          className="absolute inset-x-0 top-full h-[calc(100dvh-4.25rem)] overflow-y-auto border-t border-line bg-page xl:hidden"
         >
           <nav aria-label="Menu" className="shell-wide pb-10 pt-2">
             {isAuthenticated && (

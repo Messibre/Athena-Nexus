@@ -104,8 +104,8 @@ export function AppContent() {
         </ErrorBoundary>
       </main>
       {pathname !== "/admin" && <Footer />}
-      <FeedbackDialog />
       <AppNotices />
+      <FeedbackDialog />
       <Analytics beforeSend={withoutQuery} />
     </div>
   );

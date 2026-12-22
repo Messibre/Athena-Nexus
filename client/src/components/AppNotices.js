@@ -13,7 +13,8 @@ const hasConsent = () => {
 };
 
 // The one place for messages that float over a page. They stack, so they can
-// never cover each other. The landing page stays free of the cookie message.
+// never cover each other, and "sticky" gives them their own space at the end of
+// the page, so they never cover the footer. The landing page has no cookie message.
 const AppNotices = () => {
   const { pathname } = useLocation();
   const [error, setError] = useState(null);
@@ -44,7 +45,7 @@ const AppNotices = () => {
   if (!error && !showCookies) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[90] p-3 sm:p-5">
+    <div className="pointer-events-none sticky bottom-0 z-[90] p-3 sm:p-5">
       <div className="pointer-events-auto mx-auto flex max-w-xl flex-col gap-3">
         {error && (
           <Notice
