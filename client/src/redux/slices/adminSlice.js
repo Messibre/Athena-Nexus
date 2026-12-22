@@ -49,6 +49,11 @@ const initialState = {
   exportBlob: null,
 };
 
+// The server answers a review with bare ids. Only the review itself is taken
+// over, so the team, week and challenge names stay on the item.
+const applyReview = (submissions, { id, payload }) =>
+  submissions.map((sub) => (sub._id === id ? { ...sub, ...payload } : sub));
+
 const adminSlice = createSlice({
   name: "admin",
   initialState,
@@ -137,11 +142,10 @@ const adminSlice = createSlice({
         state.actionLoading = true;
         state.error = null;
       })
-      .addCase(createAdminUser.fulfilled, (state, action) => {
+      .addCase(createAdminUser.fulfilled, (state) => {
+        // The answer has no members or email. Editing such a half-filled team
+        // would erase them, so the panel loads the list again instead.
         state.actionLoading = false;
-        if (action.payload) {
-          state.users = [action.payload, ...state.users];
-        }
       })
       .addCase(createAdminUser.rejected, (state, action) => {
         state.actionLoading = false;
@@ -204,11 +208,7 @@ const adminSlice = createSlice({
       })
       .addCase(updateAdminSubmissionStatus.fulfilled, (state, action) => {
         state.actionLoading = false;
-        if (action.payload && action.payload._id) {
-          state.submissions = state.submissions.map((sub) =>
-            sub._id === action.payload._id ? action.payload : sub,
-          );
-        }
+        state.submissions = applyReview(state.submissions, action.meta.arg);
       })
       .addCase(updateAdminSubmissionStatus.rejected, (state, action) => {
         state.actionLoading = false;
@@ -452,11 +452,7 @@ const adminSlice = createSlice({
       })
       .addCase(updateAdminMilestoneSubmissionStatus.fulfilled, (state, action) => {
         state.actionLoading = false;
-        if (action.payload && action.payload._id) {
-          state.milestoneSubmissions = state.milestoneSubmissions.map((sub) =>
-            sub._id === action.payload._id ? action.payload : sub,
-          );
-        }
+        state.milestoneSubmissions = applyReview(state.milestoneSubmissions, action.meta.arg);
       })
       .addCase(updateAdminMilestoneSubmissionStatus.rejected, (state, action) => {
         state.actionLoading = false;

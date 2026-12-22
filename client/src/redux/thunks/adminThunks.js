@@ -1,6 +1,11 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { adminApi, milestonesApi, weeksApi, feedbackApi } from "../../config/api";
 
+// normalizedMessage tells an admin what to do when the server sent no reason,
+// for example without a connection or after too many requests.
+const reasonOf = (error, fallback) =>
+  error.response?.data?.message || error.normalizedMessage || fallback;
+
 export const fetchAdminWeeks = createAsyncThunk(
   "admin/fetchWeeks",
   async (_, thunkApi) => {
@@ -9,7 +14,7 @@ export const fetchAdminWeeks = createAsyncThunk(
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to fetch weeks",
+        reasonOf(error, "Failed to fetch weeks"),
       );
     }
   },
@@ -23,7 +28,7 @@ export const fetchAdminWeekById = createAsyncThunk(
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to fetch week",
+        reasonOf(error, "Failed to fetch week"),
       );
     }
   },
@@ -37,7 +42,7 @@ export const createAdminWeek = createAsyncThunk(
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to create week",
+        reasonOf(error, "Failed to create week"),
       );
     }
   },
@@ -51,7 +56,7 @@ export const updateAdminWeek = createAsyncThunk(
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to update week",
+        reasonOf(error, "Failed to update week"),
       );
     }
   },
@@ -65,7 +70,7 @@ export const deleteAdminWeek = createAsyncThunk(
       return id;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to delete week",
+        reasonOf(error, "Failed to delete week"),
       );
     }
   },
@@ -79,7 +84,7 @@ export const fetchAdminUsers = createAsyncThunk(
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to fetch users",
+        reasonOf(error, "Failed to fetch users"),
       );
     }
   },
@@ -93,7 +98,7 @@ export const createAdminUser = createAsyncThunk(
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to create user",
+        reasonOf(error, "Failed to create user"),
       );
     }
   },
@@ -107,7 +112,7 @@ export const updateAdminUser = createAsyncThunk(
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to update user",
+        reasonOf(error, "Failed to update user"),
       );
     }
   },
@@ -121,7 +126,7 @@ export const resetAdminUserPassword = createAsyncThunk(
       return { id, data: response.data };
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to reset password",
+        reasonOf(error, "Failed to reset password"),
       );
     }
   },
@@ -135,7 +140,7 @@ export const deleteAdminUser = createAsyncThunk(
       return id;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to delete user",
+        reasonOf(error, "Failed to delete user"),
       );
     }
   },
@@ -149,7 +154,7 @@ export const fetchAdminSubmissions = createAsyncThunk(
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to fetch submissions",
+        reasonOf(error, "Failed to fetch submissions"),
       );
     }
   },
@@ -163,7 +168,7 @@ export const updateAdminSubmissionStatus = createAsyncThunk(
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to update submission",
+        reasonOf(error, "Failed to update submission"),
       );
     }
   },
@@ -177,7 +182,7 @@ export const exportAdminSubmissions = createAsyncThunk(
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to export submissions",
+        reasonOf(error, "Failed to export submissions"),
       );
     }
   },
@@ -191,7 +196,7 @@ export const fetchAdminStats = createAsyncThunk(
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to fetch stats",
+        reasonOf(error, "Failed to fetch stats"),
       );
     }
   },
@@ -205,7 +210,7 @@ export const fetchAdminFeedback = createAsyncThunk(
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to fetch feedback",
+        reasonOf(error, "Failed to fetch feedback"),
       );
     }
   },
@@ -219,7 +224,7 @@ export const updateAdminFeedback = createAsyncThunk(
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to update feedback",
+        reasonOf(error, "Failed to update feedback"),
       );
     }
   },
@@ -233,7 +238,7 @@ export const fetchAdminMilestoneCategories = createAsyncThunk(
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to fetch milestone categories",
+        reasonOf(error, "Failed to fetch milestone categories"),
       );
     }
   },
@@ -247,7 +252,7 @@ export const createAdminMilestoneCategory = createAsyncThunk(
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to create milestone category",
+        reasonOf(error, "Failed to create milestone category"),
       );
     }
   },
@@ -261,7 +266,7 @@ export const updateAdminMilestoneCategory = createAsyncThunk(
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to update milestone category",
+        reasonOf(error, "Failed to update milestone category"),
       );
     }
   },
@@ -275,7 +280,7 @@ export const deleteAdminMilestoneCategory = createAsyncThunk(
       return id;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to delete milestone category",
+        reasonOf(error, "Failed to delete milestone category"),
       );
     }
   },
@@ -289,7 +294,7 @@ export const fetchAdminMilestoneLevels = createAsyncThunk(
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to fetch milestone levels",
+        reasonOf(error, "Failed to fetch milestone levels"),
       );
     }
   },
@@ -303,7 +308,7 @@ export const createAdminMilestoneLevel = createAsyncThunk(
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to create milestone level",
+        reasonOf(error, "Failed to create milestone level"),
       );
     }
   },
@@ -317,7 +322,7 @@ export const updateAdminMilestoneLevel = createAsyncThunk(
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to update milestone level",
+        reasonOf(error, "Failed to update milestone level"),
       );
     }
   },
@@ -331,7 +336,7 @@ export const deleteAdminMilestoneLevel = createAsyncThunk(
       return id;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to delete milestone level",
+        reasonOf(error, "Failed to delete milestone level"),
       );
     }
   },
@@ -345,7 +350,7 @@ export const fetchAdminMilestoneChallenges = createAsyncThunk(
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to fetch milestone challenges",
+        reasonOf(error, "Failed to fetch milestone challenges"),
       );
     }
   },
@@ -359,7 +364,7 @@ export const createAdminMilestoneChallenge = createAsyncThunk(
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to create milestone challenge",
+        reasonOf(error, "Failed to create milestone challenge"),
       );
     }
   },
@@ -373,7 +378,7 @@ export const updateAdminMilestoneChallenge = createAsyncThunk(
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to update milestone challenge",
+        reasonOf(error, "Failed to update milestone challenge"),
       );
     }
   },
@@ -387,7 +392,7 @@ export const deleteAdminMilestoneChallenge = createAsyncThunk(
       return id;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to delete milestone challenge",
+        reasonOf(error, "Failed to delete milestone challenge"),
       );
     }
   },
@@ -401,7 +406,7 @@ export const fetchAdminMilestoneSubmissions = createAsyncThunk(
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to fetch milestone submissions",
+        reasonOf(error, "Failed to fetch milestone submissions"),
       );
     }
   },
@@ -415,7 +420,7 @@ export const updateAdminMilestoneSubmissionStatus = createAsyncThunk(
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to update milestone submission",
+        reasonOf(error, "Failed to update milestone submission"),
       );
     }
   },
