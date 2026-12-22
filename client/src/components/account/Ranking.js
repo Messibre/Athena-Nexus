@@ -5,9 +5,6 @@ import { fetchLeaderboard } from "../../redux/thunks/weeksThunks";
 
 const SHOWN = 5;
 
-const projectsText = (count) =>
-  `${count} approved project${count === 1 ? "" : "s"}`;
-
 // Nothing is shown when the ranking is empty or did not load.
 const Ranking = ({ username }) => {
   const dispatch = useDispatch();
@@ -42,7 +39,8 @@ const Ranking = ({ username }) => {
                 {isOwn && " (you)"}
               </span>
               <span className="shrink-0 text-right">
-                {projectsText(team.projectCount)}
+                {team.projectCount}
+                <span className="sr-only"> approved projects</span>
               </span>
             </li>
           );
