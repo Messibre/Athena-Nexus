@@ -1,11 +1,13 @@
 import React from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import WelcomeGuide from "../components/WelcomeGuide";
 import EarlierProjects from "../components/account/EarlierProjects";
+import Ranking from "../components/account/Ranking";
 import ThisWeek from "../components/account/ThisWeek";
 import { weekIdOf } from "../components/account/projects";
 import { useLoad } from "../components/account/useLoad";
 import { Button, Loading, Notice, PageHeader } from "../components/ui";
+import { selectUser } from "../redux/selectors/authSelectors";
 import { fetchMySubmissions } from "../redux/thunks/submissionsThunks";
 import { fetchActiveWeek } from "../redux/thunks/weeksThunks";
 
@@ -27,6 +29,7 @@ const Retry = ({ onClick, children }) => (
 
 const Dashboard = () => {
   const dispatch = useDispatch();
+  const user = useSelector(selectUser);
   const submissions = useLoad(() => dispatch(fetchMySubmissions()).unwrap());
   const activeWeek = useLoad(() => dispatch(fetchActiveWeek()).unwrap());
 
@@ -76,6 +79,7 @@ const Dashboard = () => {
         </div>
       )}
       {earlier.length > 0 && <EarlierProjects projects={earlier} />}
+      <Ranking username={user?.username} />
     </div>
   );
 };

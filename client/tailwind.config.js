@@ -3,6 +3,8 @@ const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: "class",
+  // A tap on a phone must not leave the hover look behind.
+  future: { hoverOnlyWhenSupported: true },
   content: ["./src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     // Nothing on the site is smaller than 14px, so there is no "xs" step.
