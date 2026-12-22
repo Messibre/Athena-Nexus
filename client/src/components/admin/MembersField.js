@@ -75,7 +75,7 @@ const MembersField = ({ members, onChange }) => {
                 </Button>
               </div>
               {!one.removed && (
-                <div className="mt-2 grid gap-4 sm:grid-cols-2">
+                <div className="mt-2 grid gap-x-6 gap-y-4 sm:grid-cols-2">
                   {fields.map((item) => (
                     <Field
                       key={item.name}

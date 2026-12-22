@@ -27,8 +27,11 @@ export const matches = (search, ...texts) => {
   return words.every((word) => text.includes(word));
 };
 
-export const errorText = (error) =>
-  typeof error === "string" ? error : "Something went wrong.";
+// Server messages often have no full stop, and more text can follow them.
+export const errorText = (error) => {
+  const text = typeof error === "string" ? error : "Something went wrong";
+  return /[.!?]$/.test(text) ? text : `${text}.`;
+};
 
 // Lists are edited as text with one item per line. Text nobody touched gives
 // back the stored list itself, so saving another field never changes it.

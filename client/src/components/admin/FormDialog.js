@@ -77,7 +77,7 @@ const FormDialog = ({
 
   const footer = leaving ? (
     <>
-      <p role="status" className="self-center text-strong sm:mr-auto">
+      <p role="status" className="order-last self-center text-strong sm:order-none sm:mr-auto">
         You have not saved your changes.
       </p>
       <Button

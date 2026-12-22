@@ -52,7 +52,7 @@ const LevelRow = ({ level, challenges, expanded, onToggle, onOpen }) => {
           <button
             type="button"
             aria-expanded={expanded}
-            aria-controls={listId}
+            aria-controls={expanded ? listId : undefined}
             onClick={onToggle}
             className="flex min-h-touch w-full items-center gap-3 text-left"
           >

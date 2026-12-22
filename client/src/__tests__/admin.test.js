@@ -1,5 +1,12 @@
 import React from "react";
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import MockAdapter from "axios-mock-adapter";
 import { configureStore } from "@reduxjs/toolkit";
@@ -16,7 +23,7 @@ const week3 = {
   title: "Expense tracker",
   startDate: "2026-01-01T08:00:30.123Z",
   deadlineDate: "2026-01-08T20:59:00.000Z",
-  resources: ["https://react.dev/learn"],
+  resources: ["Read this first:\nhttps://react.dev/learn"],
   isActive: false,
 };
 const week4 = {
@@ -444,6 +451,41 @@ describe("weeks", () => {
       isActive: false,
     });
     expect(await button("Edit Week 3: Expense tracker two")).toBeInTheDocument();
+  });
+
+  test("a new week is sent with the typed local time and one link per line", async () => {
+    openPanel("weeks");
+    mock.onPost("/api/admin/weeks").reply(201, { _id: "w6", week_number: 6 });
+    await click("Add a week");
+    await userEvent.type(screen.getByLabelText("Title"), "Weather");
+    fireEvent.change(screen.getByLabelText(/^Deadline/), {
+      target: { value: "2026-03-01T23:59" },
+    });
+    await userEvent.type(
+      screen.getByLabelText(/^Resources/),
+      "https://a.test/x,y\n\nhttps://b.test",
+    );
+    await click("Save");
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    const [payload] = sent("post", "/api/admin/weeks");
+    expect(payload).toEqual({
+      week_number: 6,
+      title: "Weather",
+      description: "",
+      startDate: null,
+      deadlineDate: new Date(2026, 2, 1, 23, 59).toISOString(),
+      resources: ["https://a.test/x,y", "https://b.test"],
+      isActive: false,
+    });
+  });
+
+  test("a second week cannot be turned on, because the server allows one", async () => {
+    openPanel("weeks");
+    await click("Edit Week 3: Expense tracker");
+    const active = screen.getByLabelText("This week's challenge");
+    expect(active).toBeDisabled();
+    expect(active).toHaveAccessibleDescription(/Now it is Week 4: Reading list/);
   });
 
   test("closing a form with typed text asks first", async () => {

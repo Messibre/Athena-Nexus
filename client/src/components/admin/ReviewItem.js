@@ -105,10 +105,10 @@ const ReviewItem = ({
       data-id={item.id}
       data-waiting={waiting && !busy}
       onKeyDown={onKeyDown}
-      className="scroll-mb-6 scroll-mt-24 border-t border-line py-6"
+      className="scroll-mb-6 scroll-mt-24 border-t border-line py-6 focus-visible:outline-offset-8"
     >
-      <div className="grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_16rem]">
-        <div className="flex min-w-0 flex-col gap-x-6 gap-y-4 sm:flex-row">
+      <div className="grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
+        <div className="flex min-w-0 flex-col-reverse gap-x-6 gap-y-4 sm:flex-row">
           <ProjectImage
             src={item.imageUrl}
             alt={`Screenshot from ${item.team}`}

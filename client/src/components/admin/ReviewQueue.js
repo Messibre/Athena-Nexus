@@ -53,9 +53,16 @@ const ReviewQueue = ({
     setKept(new Set());
   };
 
+  // The buttons in the empty state vanish when used, so the focus moves on.
+  const showAll = () => {
+    showStatus("all");
+    summaryRef.current.focus();
+  };
+
   const clearFilters = () => {
     setGroup("");
     setSearch("");
+    summaryRef.current.focus();
   };
 
   const review = (item, payload) => {
@@ -98,7 +105,7 @@ const ReviewQueue = ({
         <EmptyState
           title="Nothing is waiting for review"
           action={
-            <Button variant="secondary" onClick={() => showStatus("all")}>
+            <Button variant="secondary" onClick={showAll}>
               Show all submissions
             </Button>
           }
@@ -113,13 +120,13 @@ const ReviewQueue = ({
         action={
           filtered && (
             <Button variant="secondary" onClick={clearFilters}>
-              Clear the search
+              Clear the filters
             </Button>
           )
         }
       >
         {filtered
-          ? "Try another word, or clear the search."
+          ? "Try another word, or clear the filters."
           : "There are no submissions with this status."}
       </EmptyState>
     );
