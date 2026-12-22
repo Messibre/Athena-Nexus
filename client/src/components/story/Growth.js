@@ -21,9 +21,10 @@ const NIGHT_EMBER = "#e9b872";
 const morningText = { light: "#1c1c1c", dark: "#e6ece9" };
 const morningEmber = { light: "#be7a1e", dark: "#e9b872" };
 
-// The point where dark text reads better than light text on the changing sky.
-const SUNRISE = [0.35, 0.8];
-const FLIP = [0.565, 0.585];
+// Both numbers are hidden while the sky is half bright and no text reads well on
+// it. FLIP is the point where dark text reads better than light text on the changing sky.
+const SUNRISE = [0.35, 0.7];
+const FLIP = [0.515, 0.535];
 
 const circles = (team) =>
   team.map(({ x, y }) => <circle key={`${x}-${y}`} cx={x} cy={y} r={DOT} />);
@@ -101,7 +102,7 @@ const MovingGrowth = () => {
     morningEmber[theme],
   ]);
   const firstOpacity = useTransform(scrollYProgress, [0.36, 0.44], [1, 0]);
-  const nowOpacity = useTransform(scrollYProgress, [0.46, 0.54], [0, 1]);
+  const nowOpacity = useTransform(scrollYProgress, [0.56, 0.64], [0, 1]);
 
   return (
     <LazyMotion features={domAnimation} strict>

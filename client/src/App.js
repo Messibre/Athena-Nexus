@@ -3,6 +3,7 @@ import {
   BrowserRouter,
   Route,
   Routes,
+  matchPath,
   useLocation,
   useNavigationType,
 } from "react-router-dom";
@@ -25,7 +26,17 @@ import { writeItem } from "./utils/storage";
 
 const LAST_ROUTE_KEY = "lastRoute.v1";
 // Login returns people to the last page they used. These are not worth returning to.
-const NOT_REMEMBERED = ["/", "/login", "/signup", "/privacy", "/terms"];
+const NOT_REMEMBERED = [
+  "/",
+  "/about",
+  "/login",
+  "/signup",
+  "/privacy",
+  "/terms",
+];
+const isWorthReturning = (pathname) =>
+  !NOT_REMEMBERED.includes(pathname) &&
+  routes.some(({ path }) => path !== "*" && matchPath(path, pathname));
 
 const guards = { team: PrivateRoute, admin: AdminRoute };
 
@@ -60,7 +71,7 @@ export function AppContent() {
 
   useEffect(() => {
     // "//host" would send people to another site after they log in.
-    if (!NOT_REMEMBERED.includes(pathname) && !pathname.startsWith("//")) {
+    if (isWorthReturning(pathname) && !pathname.startsWith("//")) {
       writeItem(LAST_ROUTE_KEY, `${pathname}${search || ""}`);
     }
   }, [pathname, search]);

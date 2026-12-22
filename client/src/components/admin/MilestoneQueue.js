@@ -19,6 +19,7 @@ const toItem = (sub) => ({
     .join(", "),
   group: idOf(sub.categoryId),
   sentAt: sub.createdAt,
+  changedAt: sub.updatedAt,
   description: sub.notes,
   repoUrl: sub.repoUrl,
   liveUrl: sub.demoUrl,
@@ -46,6 +47,12 @@ const MilestoneQueue = () => {
       items={items}
       groupLabel="Category"
       groups={categories}
+      notice={
+        <p className="mb-6 max-w-text">
+          When a team changes work that is not approved, it stays under “Not
+          approved”. The latest change is at the top there.
+        </p>
+      }
       onReview={(id, payload) =>
         dispatch(updateAdminMilestoneSubmissionStatus({ id, payload })).unwrap()
       }

@@ -68,14 +68,17 @@ test("the landing page is never covered by the cookie message", async () => {
   expect(await screen.findByRole("region", { name: "Cookies" })).toBeVisible();
 });
 
-test("the last page is remembered with its query, but not the privacy page", async () => {
+test("the last page is remembered with its query, but not privacy or an unknown page", async () => {
   openApp("/privacy");
+  await screen.findByRole("heading", { level: 1 });
+  cleanup();
+  openApp("/no-such-page");
   await screen.findByRole("heading", { level: 1 });
   expect(localStorage.getItem("lastRoute.v1")).toBeNull();
   cleanup();
 
-  openApp("/no-such-page?a=1");
+  openApp("/submit?week=w1");
   await waitFor(() =>
-    expect(localStorage.getItem("lastRoute.v1")).toBe("/no-such-page?a=1"),
+    expect(localStorage.getItem("lastRoute.v1")).toBe("/submit?week=w1"),
   );
 });

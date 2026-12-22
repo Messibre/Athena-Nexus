@@ -55,7 +55,7 @@
   }
 
   html {
-    scroll-padding: 5rem 0;
+    scroll-padding: 5rem 0 calc(5rem + var(--notices, 0px));
     -webkit-text-size-adjust: 100%;
   }
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button, Notice } from "./ui";
 
@@ -42,10 +42,29 @@ const AppNotices = () => {
   };
 
   const showCookies = !consented && pathname !== "/";
+  const boxRef = useRef(null);
+
+  // Other bars at the bottom, and the browser when it scrolls to a focused
+  // field, use this height to stay clear of the messages.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const measure = () =>
+      root.style.setProperty(
+        "--notices",
+        `${boxRef.current?.offsetHeight || 0}px`,
+      );
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [error, showCookies]);
+
   if (!error && !showCookies) return null;
 
   return (
-    <div className="pointer-events-none sticky bottom-0 z-[90] p-3 sm:p-5">
+    <div
+      ref={boxRef}
+      className="pointer-events-none sticky bottom-0 z-[90] p-3 sm:p-5"
+    >
       <div className="pointer-events-auto mx-auto flex max-w-xl flex-col gap-3">
         {error && (
           <Notice

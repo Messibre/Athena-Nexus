@@ -129,11 +129,12 @@ const Settings = () => {
               },
         );
       });
-    } catch {
+    } catch (reason) {
+      const why = typeof reason === "string" ? ` ${reason.replace(/\.$/, "")}.` : "";
       flushSync(() =>
         setStatus({
           tone: "text-bad",
-          text: "We could not save your changes. They are still here. Try again.",
+          text: `We could not save your changes.${why} They are still here. Try again.`,
         }),
       );
     } finally {
@@ -250,7 +251,7 @@ const Settings = () => {
           </div>
         </SettingsSection>
 
-        <div className="sticky bottom-0 z-10 flex flex-col-reverse items-start gap-x-5 gap-y-2 border-t border-line bg-page py-4 sm:flex-row sm:items-center">
+        <div className="sticky bottom-[var(--notices,0px)] z-10 flex flex-col-reverse items-start gap-x-5 gap-y-2 border-t border-line bg-page py-4 sm:flex-row sm:items-center">
           <Button type="submit" busy={busy} busyLabel="Saving">
             Save your changes
           </Button>

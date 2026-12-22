@@ -32,7 +32,7 @@ const page = `<!doctype html>
 </style>
 <p class="name">${siteName}</p>
 <h1>How do<br>we stay<br>consistent?</h1>
-<p class="members">${members.label} members</p>
+<p class="members">${members.label} members on Telegram</p>
 <svg viewBox="0 0 100 100">${circles(others.flat())}<g>${circles(founders)}</g></svg>`;
 
 const browser = await chromium.launch();

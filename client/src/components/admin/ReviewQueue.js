@@ -33,6 +33,9 @@ const ReviewQueue = ({
   const summaryRef = useRef(null);
 
   const oldestFirst = status === "pending";
+  // Changed work that is not approved comes first, because it may need a new look.
+  const lastTouched = (item) =>
+    timeOf((status === "rejected" && item.changedAt) || item.sentAt);
   const visible = items
     .filter(
       (item) =>
@@ -42,7 +45,7 @@ const ReviewQueue = ({
     )
     .sort(
       (a, b) =>
-        (timeOf(a.sentAt) - timeOf(b.sentAt)) * (oldestFirst ? 1 : -1),
+        (lastTouched(a) - lastTouched(b)) * (oldestFirst ? 1 : -1),
     );
   const waiting = items.filter((item) => item.status === "pending").length;
   const waitingHere = visible.filter((item) => item.status === "pending").length;
@@ -86,7 +89,7 @@ const ReviewQueue = ({
 
   const summary = () => {
     if (!oldestFirst) {
-      return `${plural(visible.length, "submission")}, newest first.`;
+      return `${plural(visible.length, "submission")}, ${status === "rejected" && items.some(({ changedAt }) => changedAt) ? "latest change" : "newest"} first.`;
     }
     if (waitingHere) return `${waitingHere} waiting, oldest first.`;
     return waiting ? "Nothing else is waiting here." : "Nothing is waiting.";

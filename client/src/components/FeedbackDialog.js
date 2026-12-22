@@ -70,8 +70,8 @@ const FeedbackDialog = () => {
       ) : (
         <form onSubmit={handleSubmit} noValidate className="space-y-5">
           <p>
-            Found a bug, or have an idea? Tell us. You do not need an account,
-            and we do not link your message to one.
+            Found a bug, or have an idea? Tell us. You do not need an account.
+            We also get the address of the page you are on.
           </p>
           <Field
             as="select"

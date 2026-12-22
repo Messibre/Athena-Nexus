@@ -5,7 +5,7 @@ export const previewImage = {
   path: "/og.png",
   width: 1200,
   height: 630,
-  alt: `The question "How do we stay consistent?" next to a circle of dots. Three dots are bright. Athena Nexus, ${members.label} members.`,
+  alt: `The question "How do we stay consistent?" next to a circle of dots. Three dots are bright. Athena Nexus, ${members.label} members on Telegram.`,
 };
 
 // index: false means search engines must not list the page.

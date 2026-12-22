@@ -37,11 +37,11 @@ export const toForm = (user) => ({
 });
 
 // The server replaces the whole list of members and links, so every field goes
-// back to it, also the ones nobody changed.
+// back to it, also the ones nobody changed. A member with nothing typed is no member.
 export const toPayload = (form, images) => ({
   ...form,
   ...images,
-  members: form.members.map(({ key: _key, ...member }) => member),
+  members: form.members.filter(hasData).map(({ key: _key, ...member }) => member),
 });
 
 const emailError = "Write a full email address, like name@example.com.";

@@ -56,7 +56,7 @@ const findErrors = ({ repoUrl, demoUrl }) => {
 
 const afterSaving = (status) =>
   status === "rejected"
-    ? "The status stays “Not approved” until a reviewer reads your new version."
+    ? "The status stays “Not approved” until a reviewer reads your new version. Write to us, so we know it is ready."
     : "The reviewer reads this version. The answer appears here.";
 
 const MilestoneForm = ({ userId, challenge, submission, next, onOpenNext }) => {

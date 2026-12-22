@@ -1,5 +1,6 @@
 import React, { forwardRef } from "react";
 import { ArrowLeft } from "lucide-react";
+import { contacts } from "../../content/site";
 import { Button, Loading, Notice, StatusTag } from "../ui";
 import MilestoneForm from "./MilestoneForm";
 import OutLink from "./OutLink";
@@ -7,7 +8,15 @@ import ReviewerNotes from "./ReviewerNotes";
 
 const whatNow = {
   pending: "You can still change it until a reviewer approves it.",
-  rejected: "Change your work, then save it here for the next review.",
+  rejected: (
+    <>
+      Change your work and save it here. Then{" "}
+      <a href={contacts.emailHref} className="link">
+        write to us
+      </a>
+      , so we know it is ready for another look.
+    </>
+  ),
 };
 
 const ApprovedWork = ({ submission, next, onOpenNext }) => (

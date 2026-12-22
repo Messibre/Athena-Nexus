@@ -27,6 +27,9 @@ const kinds = [
   { tag: "uiux", label: "UI and UX design" },
 ];
 
+// People copy the address with a "/" at the end. The server does not need it.
+const repoAddress = (repo) => repo.trim().replace(/\/+$/, "");
+
 const savedValues = (project) => ({
   repo: project?.github_repo_url || "",
   demo: project?.github_live_demo_url || "",
@@ -44,7 +47,7 @@ const findErrors = ({ repo, demo }) => {
   const errors = {};
   if (!repo) {
     errors.repo = "Add the link to your code on GitHub.";
-  } else if (!GITHUB_REPO.test(repo)) {
+  } else if (!GITHUB_REPO.test(repoAddress(repo))) {
     errors.repo =
       "Use the main address of your repository, with nothing after its name. For example https://github.com/owner/repo";
   }
@@ -107,7 +110,7 @@ const ProjectForm = ({ userId, week, project, onSent }) => {
     if (Object.keys(found).length) return;
 
     const payload = {
-      github_repo_url: values.repo,
+      github_repo_url: repoAddress(values.repo),
       github_live_demo_url: values.demo || "",
       description: values.description.substring(0, MAX_DESCRIPTION),
       tags: values.tags,

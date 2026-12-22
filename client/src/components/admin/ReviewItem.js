@@ -123,7 +123,13 @@ const ReviewItem = ({
               </span>
             </h2>
             <p className="text-sm text-muted">
-              {[item.sentAt && `Sent ${formatDate(item.sentAt)}`, item.tags]
+              {[
+                item.sentAt && `Sent ${formatDate(item.sentAt)}`,
+                item.status === "rejected" &&
+                  item.changedAt &&
+                  `Last change ${formatDate(item.changedAt)}`,
+                item.tags,
+              ]
                 .filter(Boolean)
                 .join(". ")}
             </p>
