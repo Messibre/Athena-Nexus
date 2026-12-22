@@ -1,146 +1,159 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { selectTheme } from "../redux/selectors/themeSelectors";
-import "./About.css";
+import TextSection from "../components/TextSection";
+import Founders from "../components/story/Founders";
+import { Button, Dots } from "../components/ui";
+import { contacts } from "../content/site";
+import { hackathons, members, summary } from "../content/story";
+import { selectIsAuthenticated } from "../redux/selectors/authSelectors";
 
-const About = () => {
-  const theme = useSelector(selectTheme);
+const { breakThePattern, zeroToAgent } = hackathons;
 
-  return (
-    <div
-      data-theme={theme}
-      className={`about-page-root secondary-page-shell ${theme === "dark" ? "bg-[#0a0514] text-slate-300" : "bg-slate-50 text-slate-700"}`}
-    >
-      <div className="secondary-page-bg-layer" />
-      <div className="about-container">
-        <div className="container about-content">
-          <div className="about-hero">
-            <h1 className="about-title">About Athena Nexus</h1>
-            <p className="about-tagline">"Discipline is the motivation"</p>
-          </div>
+const steps = [
+  <>
+    <strong>Register your team.</strong> You are three people with one account.
+  </>,
+  <>
+    <strong>Read the challenge.</strong> There is a new one every week, with a
+    deadline. You can{" "}
+    <Link to="/challenges" className="link">
+      read them all
+    </Link>{" "}
+    without an account.
+  </>,
+  <>
+    <strong>Build it and submit it.</strong> Send us the link to your GitHub
+    repository. Add a live demo if you have one.
+  </>,
+  <>
+    <strong>We review it.</strong> The answer appears on your dashboard.
+  </>,
+  <>
+    <strong>Show it.</strong> Approved projects go into the{" "}
+    <Link to="/gallery" className="link">
+      gallery
+    </Link>
+    , for everyone to see.
+  </>,
+];
 
-          <div className="about-section">
-            <h2 className="section-title">What We Do</h2>
-            <p className="section-text">
-              Athena Nexus is a platform designed for teams of 3 students to
-              participate in weekly coding challenges. Each team can create
-              their own account and submit their projects with GitHub
-              repositories and live demos. We believe that discipline and
-              consistent practice lead to excellence.
-            </p>
-          </div>
+const contactLinks = [
+  { label: "Email", text: contacts.email, href: contacts.emailHref },
+  { label: "Telegram", text: "Join our group", href: contacts.telegram },
+  { label: "LinkedIn", text: "Follow our page", href: contacts.linkedin },
+];
 
-          <div className="about-section">
-            <h2 className="section-title">How It Works</h2>
-            <ol className="how-it-works-list">
-              <li>
-                <span className="list-number">1</span>
-                <div>
-                  <strong>Create Your Account</strong>
-                  <p>
-                    Register your team and set up your profile with team member
-                    information.
-                  </p>
-                </div>
-              </li>
-              <li>
-                <span className="list-number">2</span>
-                <div>
-                  <strong>Explore Challenges</strong>
-                  <p>
-                    Browse weekly challenges created by administrators with
-                    descriptions and deadlines.
-                  </p>
-                </div>
-              </li>
-              <li>
-                <span className="list-number">3</span>
-                <div>
-                  <strong>Build & Submit</strong>
-                  <p>
-                    Work on your project and submit it with your GitHub
-                    repository and live demo links.
-                  </p>
-                </div>
-              </li>
-              <li>
-                <span className="list-number">4</span>
-                <div>
-                  <strong>Get Reviewed</strong>
-                  <p>
-                    Administrators review and approve submissions based on
-                    quality and requirements.
-                  </p>
-                </div>
-              </li>
-              <li>
-                <span className="list-number">5</span>
-                <div>
-                  <strong>Showcase Your Work</strong>
-                  <p>
-                    Approved submissions appear in the public gallery for
-                    everyone to see and learn from.
-                  </p>
-                </div>
-              </li>
-            </ol>
-          </div>
-
-          <div className="about-section highlight-section">
-            <h2 className="section-title">Join Us</h2>
-            <p className="section-text">
-              Ready to start your journey? Create your team account today and
-              begin participating in weekly challenges. No need to contact an
-              administrator—you can register directly and start building amazing
-              projects!
-            </p>
-            <div className="cta-buttons">
-              <Link to="/signup" className="btn btn-primary btn-large">
-                Create Account
-              </Link>
-              <Link to="/challenges" className="btn btn-outline btn-large">
-                View Challenges
-              </Link>
-            </div>
-          </div>
-
-          <div className="about-section">
-            <h2 className="section-title">Our Philosophy</h2>
-            <p className="section-text">
-              At Athena Nexus, we believe that discipline is the foundation of
-              motivation. Through consistent practice, weekly challenges, and
-              peer learning, teams develop not just technical skills, but also
-              the discipline needed to excel in their careers. Every submission,
-              every challenge, and every week of practice builds towards
-              excellence.
-            </p>
-          </div>
-
-          <div className="about-section">
-            <h2 className="section-title">Contact & Support</h2>
-            <p className="section-text">
-              For questions, technical support, or feedback, please reach out to
-              us through our Telegram channel. We're here to help you succeed in
-              your coding journey.
-            </p>
-            <div className="contact-link-container">
-              <a
-                href="https://t.me/+lykUjnKsSHc5ZDk0"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="contact-link"
-              >
-                <span className="contact-icon">💬</span>
-                <span>Join Our Telegram Channel</span>
-                <span className="contact-arrow">→</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+const JoinButton = () =>
+  useSelector(selectIsAuthenticated) ? (
+    <Button to="/dashboard">Open your dashboard</Button>
+  ) : (
+    <Button to="/signup">Register your team</Button>
   );
-};
+
+const About = () => (
+  <div className="shell pb-20">
+    <header className="pb-20 pt-12 sm:pb-28 sm:pt-20">
+      <h1 className="max-w-[17ch] text-4xl font-extralight">
+        We were three students who wanted to stay consistent
+      </h1>
+      <p className="mt-6 max-w-text text-lg">{summary}</p>
+      <div className="mt-8">
+        <JoinButton />
+      </div>
+    </header>
+
+    <section
+      aria-labelledby="story-title"
+      className="grid gap-10 border-t border-line py-14 sm:py-20 lg:grid-cols-[17rem_1fr] lg:gap-12"
+    >
+      <div>
+        <h2 id="story-title" className="text-xl font-light">
+          How it began
+        </h2>
+        <Dots filled={3} size={16} className="mt-5 gap-3 text-ember" />
+      </div>
+      <div className="max-w-text space-y-6 text-lg">
+        <p className="text-xl text-strong">
+          Late one night, the three of us were talking about how to stay
+          consistent. We wanted to build an environment where people push each
+          other, and we dreamed bigger than just the three of us.
+        </p>
+        <p>
+          That same night we made a Telegram group and a simple page.{" "}
+          {members.sentence} We hold online sessions and build projects in
+          groups.
+        </p>
+        <p>
+          We also tell each other to join hackathons. {breakThePattern.name} was
+          an {breakThePattern.event}, with {breakThePattern.field}. Our members
+          built two of the top five, <strong>{breakThePattern.ours[0]}</strong>{" "}
+          and <strong>{breakThePattern.ours[1]}</strong>. For most of them it
+          was their first hackathon. {zeroToAgent.name} was a{" "}
+          {zeroToAgent.event}, with {zeroToAgent.field}. Our members won{" "}
+          {zeroToAgent.result}.
+        </p>
+        <p>
+          We believe that motivation is not enough, and one short training is
+          not enough. It takes a strong foundation, consistency and people
+          beside you.
+        </p>
+        <Founders className="pt-8" />
+      </div>
+    </section>
+
+    <TextSection title="How it works">
+      <ol>
+        {steps.map((step, index) => (
+          <li
+            key={index}
+            className="flex gap-6 border-b border-line py-5 first:pt-0"
+          >
+            <span aria-hidden="true" className="w-4 shrink-0 text-muted">
+              {index + 1}
+            </span>
+            <p className="min-w-0">{step}</p>
+          </li>
+        ))}
+      </ol>
+      <p className="pt-2">
+        You can also learn one topic step by step in the{" "}
+        <Link to="/milestones" className="link">
+          milestones
+        </Link>
+        .
+      </p>
+      <div className="pt-4">
+        <JoinButton />
+      </div>
+    </TextSection>
+
+    <TextSection title="Talk to us">
+      <p>A question, a problem or an idea? Write to us.</p>
+      <dl>
+        {contactLinks.map(({ label, text, href }) => (
+          <div
+            key={label}
+            className="grid grid-cols-[6rem_1fr] items-center gap-x-4 border-b border-line py-2"
+          >
+            <dt className="text-muted">{label}</dt>
+            <dd className="min-w-0">
+              <a
+                href={href}
+                className="link inline-flex min-h-touch items-center"
+                {...(href.startsWith("http") && {
+                  target: "_blank",
+                  rel: "noopener noreferrer",
+                })}
+              >
+                {text}
+              </a>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </TextSection>
+  </div>
+);
 
 export default About;

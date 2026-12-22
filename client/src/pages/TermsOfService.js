@@ -1,50 +1,71 @@
 import React from "react";
-import { selectTheme } from "./Milestones";
-import { useSelector } from "react-redux";
+import { Link } from "react-router-dom";
+import TextSection from "../components/TextSection";
+import { PageHeader } from "../components/ui";
+import { contacts } from "../content/site";
 
-const TermsOfService = () => {
-  const theme = useSelector(selectTheme) || "dark";
+const TermsOfService = () => (
+  <div className="shell pb-20">
+    <PageHeader title="Terms">
+      <p>The rules for using Athena Nexus, in plain words.</p>
+    </PageHeader>
 
-  return (
-    <div
-      data-theme={theme}
-      className={`secondary-page-shell min-h-screen ${theme === "dark" ? "bg-[#0a0514] text-slate-300" : "bg-slate-50 text-slate-700"}`}
-    >
-      <div className="secondary-page-bg-layer" />
-      <main className="relative z-10 mx-auto max-w-4xl px-4 pb-16 pt-28">
-        <h1 className="mb-6 text-4xl font-black text-[#8b5cf6]">
-          Terms of Service
-        </h1>
-        <section className="space-y-4 leading-relaxed">
-          <h2 className="text-2xl font-bold">1. Acceptable Use</h2>
-          <p>
-            Use Athena Nexus for challenge collaboration and submissions only.
-            Do not abuse platform APIs or disrupt service.
-          </p>
-          <h2 className="text-2xl font-bold">2. Accounts</h2>
-          <p>
-            You are responsible for maintaining account security and truthful
-            submission data.
-          </p>
-          <h2 className="text-2xl font-bold">3. Content Ownership</h2>
-          <p>
-            Teams retain ownership of submitted project content. Administrators
-            may review and moderate submissions.
-          </p>
-          <h2 className="text-2xl font-bold">4. Suspension</h2>
-          <p>
-            Accounts may be limited or suspended for abuse, malicious behavior,
-            or policy violations.
-          </p>
-          <h2 className="text-2xl font-bold">5. Service Changes</h2>
-          <p>
-            Features may change over time to improve security, reliability, and
-            learning outcomes.
-          </p>
-        </section>
-      </main>
-    </div>
-  );
-};
+    <TextSection title="Use it to learn and build">
+      <p>
+        Athena Nexus is for taking challenges together and submitting your work.
+        Please use it only for that.
+      </p>
+      <p>
+        Do not misuse our API, and do not do anything that stops the site from
+        working for others.
+      </p>
+    </TextSection>
+
+    <TextSection title="Look after your account">
+      <p>You are responsible for keeping your account safe.</p>
+      <p>What you tell us in a submission must be true.</p>
+    </TextSection>
+
+    <TextSection title="Your work stays yours">
+      <p>Your team owns the projects it submits.</p>
+      <p>
+        Our admins review submissions and decide which ones to approve. Approved
+        projects appear in the{" "}
+        <Link to="/gallery" className="link">
+          gallery
+        </Link>
+        , where everyone can see them.
+      </p>
+    </TextSection>
+
+    <TextSection title="When we may stop an account">
+      <p>
+        We may limit or suspend an account that abuses the site, tries to cause
+        harm or breaks these rules.
+      </p>
+    </TextSection>
+
+    <TextSection title="When the site changes">
+      <p>
+        We may change how things work, to make the site safer, more reliable or
+        better for learning.
+      </p>
+    </TextSection>
+
+    <TextSection title="Questions">
+      <p>
+        Write to{" "}
+        <a href={contacts.emailHref} className="link">
+          {contacts.email}
+        </a>
+        . What we store about you is on the{" "}
+        <Link to="/privacy" className="link">
+          privacy page
+        </Link>
+        .
+      </p>
+    </TextSection>
+  </div>
+);
 
 export default TermsOfService;
