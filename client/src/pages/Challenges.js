@@ -24,12 +24,10 @@ const firstWeek = (weeks) =>
   weeks.find((week) => !isPast(week.deadlineDate)) ||
   weeks[0];
 
-const weekLine = (week) => {
-  if (week.isActive) return `Week ${week.week_number}, this week's challenge.`;
-  if (isPast(week.deadlineDate)) {
-    return `Week ${week.week_number}. This challenge is closed.`;
-  }
-  return `Week ${week.week_number}.`;
+// Without a title, the heading already says the week number.
+const weekLine = ({ week_number, title, isActive }) => {
+  if (!title) return isActive ? "This week's challenge" : "";
+  return `Week ${week_number}${isActive ? ", this week's challenge" : ""}`;
 };
 
 const Challenges = () => {
@@ -117,7 +115,7 @@ const Challenges = () => {
         className="focus:outline-none"
       >
         <PageHeader title={week.title || `Week ${week.week_number}`}>
-          <p>{weekLine(week)}</p>
+          {weekLine(week)}
         </PageHeader>
 
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-24">
