@@ -1,8 +1,9 @@
 import React, { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useDispatch } from "react-redux";
-import { Button, Notice } from "../ui";
+import { Button } from "../ui";
 import { changePassword } from "../../redux/thunks/authThunks";
+import FormMessage from "./FormMessage";
 import { showErrors } from "./formHelpers";
 import PasswordField from "./PasswordField";
 import { passwordError, passwordHint } from "./passwordRule";
@@ -83,7 +84,7 @@ const ChangePassword = ({ username }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="max-w-md space-y-6">
+    <form onSubmit={handleSubmit} noValidate className="max-w-md space-y-6 [&_.control]:scroll-mt-32">
       <input
         type="text"
         name="username"
@@ -109,9 +110,9 @@ const ChangePassword = ({ username }) => {
         {...field("confirmPassword")}
       />
       {message && (
-        <div ref={messageRef} tabIndex={-1} className="outline-none">
-          <Notice tone={message.tone}>{message.text}</Notice>
-        </div>
+        <FormMessage ref={messageRef} tone={message.tone}>
+          {message.text}
+        </FormMessage>
       )}
       <Button
         type="submit"

@@ -8,6 +8,7 @@ import {
 } from "../../redux/thunks/submissionsThunks";
 import { formatDateTime } from "../../utils/dates";
 import { clearDraft } from "../../utils/drafts";
+import FormMessage from "./FormMessage";
 import { isWebAddress, showErrors } from "./formHelpers";
 import {
   loadProjectDraft,
@@ -135,7 +136,7 @@ const ProjectForm = ({ userId, week, project, onSent }) => {
       ref={formRef}
       onSubmit={handleSubmit}
       noValidate
-      className="max-w-text space-y-8"
+      className="max-w-text space-y-8 [&_.control]:scroll-mt-32"
     >
       {project?.status === "rejected" && (
         <ReviewNote note={project.reviewerNotes} />
@@ -224,7 +225,7 @@ const ProjectForm = ({ userId, week, project, onSent }) => {
             >
               <input
                 type="checkbox"
-                className="h-5 w-5 accent-action"
+                className="h-6 w-6 accent-action"
                 checked={values.tags.includes(tag)}
                 onChange={() =>
                   change({
@@ -241,21 +242,20 @@ const ProjectForm = ({ userId, week, project, onSent }) => {
       </fieldset>
 
       {failure && (
-        <div ref={failureRef} tabIndex={-1} className="outline-none">
-          <Notice
-            tone="bad"
-            title="Your project was not sent"
-            action={
-              alreadySent(failure) && (
-                <Button to="/dashboard" variant="secondary">
-                  Open your dashboard
-                </Button>
-              )
-            }
-          >
-            {submitMessage(failure)}
-          </Notice>
-        </div>
+        <FormMessage
+          ref={failureRef}
+          tone="bad"
+          title="Your project was not sent"
+          action={
+            alreadySent(failure) && (
+              <Button to="/dashboard" variant="secondary">
+                Open your dashboard
+              </Button>
+            )
+          }
+        >
+          {submitMessage(failure)}
+        </FormMessage>
       )}
 
       <div className="border-t border-line pt-6">

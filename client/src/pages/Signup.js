@@ -3,11 +3,12 @@ import { flushSync } from "react-dom";
 import { useNavigate, Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { signup } from "../redux/thunks/authThunks";
+import FormMessage from "../components/account/FormMessage";
 import PasswordField from "../components/account/PasswordField";
 import ProviderButtons from "../components/account/ProviderButtons";
 import { isEmail, showErrors } from "../components/account/formHelpers";
 import { passwordError, passwordHint } from "../components/account/passwordRule";
-import { Button, Field, Notice } from "../components/ui";
+import { Button, Field } from "../components/ui";
 import { selectAuthActionLoading } from "../redux/selectors/authSelectors";
 
 const LAST_ROUTE_KEY = "lastRoute.v1";
@@ -128,7 +129,7 @@ const Signup = () => {
       </div>
 
       <div className="w-full max-w-md border-t border-line pt-10 lg:border-0 lg:pt-2">
-        <form onSubmit={handleSubmit} noValidate className="space-y-6">
+        <form onSubmit={handleSubmit} noValidate className="space-y-6 [&_.control]:scroll-mt-32">
           <Field
             label="Team username"
             hint="You need this name to log in."
@@ -174,9 +175,9 @@ const Signup = () => {
             {...field("members")}
           />
           {error && (
-            <div ref={messageRef} tabIndex={-1} className="outline-none">
-              <Notice tone="bad">{error}</Notice>
-            </div>
+            <FormMessage ref={messageRef} tone="bad">
+              {error}
+            </FormMessage>
           )}
           <Button
             type="submit"

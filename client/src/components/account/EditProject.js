@@ -89,8 +89,8 @@ const EditProject = ({ id, user, weeks, onSent }) => {
         title={`${weekName(week)} is closed`}
         below={<UnsentText userId={userIdOf(user)} weekId={week._id} />}
       >
-        The deadline was {formatDateTime(week.deadlineDate)}. A project can't be
-        changed after it.
+        The deadline was {formatDateTime(week.deadlineDate)}, so you can't
+        change your project now.
       </Message>
     );
   }

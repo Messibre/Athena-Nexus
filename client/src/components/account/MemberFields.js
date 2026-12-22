@@ -99,23 +99,26 @@ const MemberFields = ({ members, errors, onChange }) => {
 
   return (
     <>
-      <ul ref={listRef} className={members.length ? "border-t border-line" : ""}>
-        {members.map((member, index) => (
-          <Member
-            key={member.key}
-            member={member}
-            position={index + 1}
-            error={errors[member.key]}
-            open={opened.includes(member.key) || Boolean(errors[member.key])}
-            onToggle={(open) => toggle(member.key, open)}
-            onChange={(patch) => change(member.key, patch)}
-            onRemove={() =>
-              hasData(member) ? setLeaving(member) : remove(member.key)
-            }
-          />
-        ))}
-      </ul>
-      {!members.length && <p>You have not added anyone yet.</p>}
+      {members.length ? (
+        <ul ref={listRef} className="border-t border-line">
+          {members.map((member, index) => (
+            <Member
+              key={member.key}
+              member={member}
+              position={index + 1}
+              error={errors[member.key]}
+              open={opened.includes(member.key) || Boolean(errors[member.key])}
+              onToggle={(open) => toggle(member.key, open)}
+              onChange={(patch) => change(member.key, patch)}
+              onRemove={() =>
+                hasData(member) ? setLeaving(member) : remove(member.key)
+              }
+            />
+          ))}
+        </ul>
+      ) : (
+        <p>You have not added anyone yet.</p>
+      )}
       <Button ref={addRef} variant="secondary" onClick={add}>
         Add a member
       </Button>

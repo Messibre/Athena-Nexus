@@ -94,7 +94,7 @@ const Settings = () => {
     setStatus(noStatus);
     showErrors(formElement, setErrors, found);
     if (Object.keys(found).length) {
-      setStatus({ tone: "text-bad", text: "Not saved. Check the marked fields." });
+      setStatus({ tone: "text-bad", text: "Check the marked fields." });
       return;
     }
 
@@ -125,7 +125,7 @@ const Settings = () => {
             ? { tone: "text-ok", text: "Your changes are saved." }
             : {
                 tone: "text-bad",
-                text: "Your changes are saved, but not every picture.",
+                text: "Saved, but not every picture.",
               },
         );
       });
@@ -152,7 +152,7 @@ const Settings = () => {
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="[&_.control]:scroll-mb-32 [&_.control]:scroll-mt-32"
+        className="[&_.control]:scroll-mb-48 [&_.control]:scroll-mt-32"
       >
         <SettingsSection
           title="Team"
@@ -236,19 +236,21 @@ const Settings = () => {
               : "You can't upload new pictures at the moment. Everything else works."
           }
         >
-          <PictureField
-            label="Profile picture"
-            shape="aspect-square w-40"
-            {...picture("profileImageUrl")}
-          />
-          <PictureField
-            label="Cover picture"
-            shape="aspect-[3/1] w-full"
-            {...picture("coverImageUrl")}
-          />
+          <div className="space-y-12">
+            <PictureField
+              label="Profile picture"
+              shape="aspect-square w-40"
+              {...picture("profileImageUrl")}
+            />
+            <PictureField
+              label="Cover picture"
+              shape="aspect-[3/1] w-full"
+              {...picture("coverImageUrl")}
+            />
+          </div>
         </SettingsSection>
 
-        <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line bg-page py-4">
+        <div className="sticky bottom-0 z-10 flex flex-col-reverse items-start gap-x-5 gap-y-2 border-t border-line bg-page py-4 sm:flex-row sm:items-center">
           <Button type="submit" busy={busy} busyLabel="Saving">
             Save your changes
           </Button>
@@ -256,7 +258,7 @@ const Settings = () => {
             ref={statusRef}
             role="status"
             tabIndex={-1}
-            className={`min-w-0 flex-1 outline-none ${status.tone}`}
+            className={`min-w-0 outline-none sm:flex-1 ${status.tone}`}
           >
             {status.text}
           </p>

@@ -59,7 +59,7 @@ const NewProject = ({ user, weeks, onSent }) => {
           }
         >
           {week
-            ? `The deadline was ${formatDateTime(week.deadlineDate)}. After it, we can't take new projects for this week.`
+            ? `The deadline was ${formatDateTime(week.deadlineDate)}, so we can't take new projects for this week.`
             : !open.length && "A new one comes every week."}
         </Notice>
       )}

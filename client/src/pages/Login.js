@@ -3,10 +3,11 @@ import { flushSync } from "react-dom";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { login } from "../redux/thunks/authThunks";
+import FormMessage from "../components/account/FormMessage";
 import PasswordField from "../components/account/PasswordField";
 import ProviderButtons from "../components/account/ProviderButtons";
 import { showErrors } from "../components/account/formHelpers";
-import { Button, Field, Notice } from "../components/ui";
+import { Button, Field } from "../components/ui";
 import { contacts } from "../content/site";
 import { selectAuthActionLoading } from "../redux/selectors/authSelectors";
 
@@ -88,9 +89,9 @@ const Login = () => {
 
       <div className="w-full max-w-md lg:pt-2">
         {error && (
-          <div ref={messageRef} tabIndex={-1} className="mb-6 outline-none">
-            <Notice tone="bad">{error}</Notice>
-          </div>
+          <FormMessage ref={messageRef} tone="bad" className="mb-6">
+            {error}
+          </FormMessage>
         )}
         <form onSubmit={handleSubmit} noValidate className="space-y-6">
           <Field
