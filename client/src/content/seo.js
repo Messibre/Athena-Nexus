@@ -1,43 +1,43 @@
 import { siteName } from "./site";
+import { members, summary } from "./story";
 
 export const previewImage = {
   path: "/og.png",
   width: 1200,
   height: 630,
-  alt: "Athena Nexus. How do we stay consistent? It began with three students and grew to more than 190 members.",
+  alt: `The question "How do we stay consistent?" next to a circle of dots. Three dots are bright. Athena Nexus, ${members.label} members.`,
 };
 
 // index: false means search engines must not list the page.
 const pages = {
   "/": {
     title: "Athena Nexus | How do we stay consistent?",
-    description:
-      "It began one night with three students and one question. Today more than 190 of us build together, in teams of three, one coding challenge a week.",
+    description: `It began one night with three students and one question. ${members.sentence} Teams of three take a weekly coding challenge.`,
   },
   "/about": {
     title: "About us | Athena Nexus",
     description:
-      "How three students and a Telegram group became Athena Nexus, a community where teams of three take a weekly coding challenge.",
+      "How three students and one Telegram group became Athena Nexus, how the weekly challenge works and how to reach us.",
   },
   "/challenges": {
     title: "Weekly challenges | Athena Nexus",
     description:
-      "See this week's coding challenge, its deadline and the challenges from past weeks. Every team is three people.",
+      "Read this week's coding challenge, its deadline and the challenges from past weeks. No account needed to look around.",
   },
   "/milestones": {
     title: "Milestones | Athena Nexus",
     description:
-      "Learn step by step. Pick a topic, move through its levels and send in your work for review.",
+      "Learn one topic step by step. Pick a topic, work through its levels and send us your work for review.",
   },
   "/gallery": {
     title: "Project gallery | Athena Nexus",
     description:
-      "Projects built by Athena Nexus teams. Every one was reviewed before it appeared here.",
+      "Projects built by student teams at Athena Nexus. We reviewed every one of them before it appeared here.",
   },
   "/privacy": {
     title: "Privacy | Athena Nexus",
     description:
-      "What Athena Nexus stores about you, why we store it and how to ask us about it.",
+      "What Athena Nexus stores about you, who can see it and how to ask us about it.",
   },
   "/terms": {
     title: "Terms | Athena Nexus",
@@ -50,7 +50,7 @@ const pages = {
   },
   "/signup": {
     title: "Register your team | Athena Nexus",
-    description: "Register a team of three and take the weekly challenge.",
+    description: summary,
     index: false,
   },
   "/dashboard": { title: "Dashboard | Athena Nexus", index: false },
@@ -86,6 +86,5 @@ export const seoFor = (pathname) => {
     index: true,
     ...page,
     path,
-    known: page !== notFound,
   };
 };
