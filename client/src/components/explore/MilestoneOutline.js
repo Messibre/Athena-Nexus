@@ -6,7 +6,7 @@ const marks = {
   locked: { label: "Not open yet", tone: "text-muted" },
 };
 
-const ChallengeRow = ({ challenge, state, shown, onOpen }) => (
+const ChallengeRow = ({ challenge, status, shown, onOpen }) => (
   <li className="border-t border-line">
     <button
       type="button"
@@ -19,23 +19,18 @@ const ChallengeRow = ({ challenge, state, shown, onOpen }) => (
       >
         {challenge.title || "No title yet"}
       </span>
-      {state && <StatusTag status={state} {...marks[state]} className="mt-1" />}
+      {status && (
+        <StatusTag status={status} {...marks[status]} className="mt-1" />
+      )}
     </button>
   </li>
 );
 
-const OpenLevel = ({
-  load,
-  challenges,
-  sentCount,
-  stateOf,
-  shownId,
-  onOpen,
-}) => {
-  if (!challenges.length && load.status === "loading") {
+const OpenLevel = ({ load, steps, shown, onOpen }) => {
+  if (!steps.length && load.status === "loading") {
     return <Loading label="Loading challenges" className="min-h-[8rem]" />;
   }
-  if (!challenges.length && load.status === "failed") {
+  if (!steps.length && load.status === "failed") {
     return (
       <Notice
         tone="bad"
@@ -48,25 +43,26 @@ const OpenLevel = ({
       />
     );
   }
-  if (!challenges.length) {
+  if (!steps.length) {
     return <p>There are no challenges in this level yet.</p>;
   }
 
+  const sentCount = steps.filter(({ submission }) => submission).length;
   return (
     <>
-      {sentCount !== null && (
+      {steps[0].status && (
         <p className="mb-4 flex flex-wrap items-center gap-3 text-strong">
-          <Dots filled={sentCount} total={challenges.length} />
-          {sentCount} of {challenges.length} sent
+          <Dots filled={sentCount} total={steps.length} />
+          {sentCount} of {steps.length} sent
         </p>
       )}
       <ol>
-        {challenges.map((challenge, index) => (
+        {steps.map(({ challenge, status }) => (
           <ChallengeRow
             key={challenge._id}
             challenge={challenge}
-            state={stateOf(index)}
-            shown={challenge._id === shownId}
+            status={status}
+            shown={challenge._id === shown?.challenge._id}
             onOpen={() => onOpen(challenge._id)}
           />
         ))}

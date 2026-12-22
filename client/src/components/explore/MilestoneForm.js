@@ -147,7 +147,11 @@ const MilestoneForm = ({ userId, challenge, submission, next, onOpenNext }) => {
   return (
     <form onSubmit={send} noValidate className="space-y-6">
       {result && (
-        <div ref={resultRef} tabIndex={-1} className="focus:outline-none">
+        <div
+          ref={resultRef}
+          tabIndex={-1}
+          className="scroll-mt-24 focus:outline-none"
+        >
           <Notice
             tone={result.tone}
             title={result.title}
@@ -170,6 +174,7 @@ const MilestoneForm = ({ userId, challenge, submission, next, onOpenNext }) => {
         readOnly={sending}
         required
         autoComplete="off"
+        controlClassName="scroll-mt-32"
         hint="Like https://github.com/your-team/your-project"
         error={errors.repoUrl}
       />
@@ -183,6 +188,7 @@ const MilestoneForm = ({ userId, challenge, submission, next, onOpenNext }) => {
         onChange={change}
         readOnly={sending}
         autoComplete="off"
+        controlClassName="scroll-mt-32"
         error={errors.demoUrl}
       />
       <Field
