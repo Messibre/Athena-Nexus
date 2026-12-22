@@ -94,7 +94,8 @@ const PrivacyPolicy = () => (
       </p>
       <p>
         Your browser also remembers a few things for you: light or dark mode,
-        work you have not sent yet, the last page you opened, where you stopped
+        that you logged in here, work you have not sent yet, the last page you
+        opened, where you stopped
         in the milestones, and which messages you have closed. You can clear
         them in your browser settings.
       </p>
