@@ -12,7 +12,7 @@ export const getPublicSubmissions = async (req, res) => {
     const query = { status: "approved" };
     if (weekId) query.week_id = weekId;
 
-    const submissions = await Submission.find(query)
+    const submissions = await Submission.find(query, "-reviewerNotes")
       .populate("user_id", "username displayName")
       .populate("week_id", "week_number title")
       .sort({ created_at: -1 });
@@ -37,10 +37,18 @@ export const getMySubmissions = async (req, res) => {
   }
 };
 
+// Reviewer notes are for the team that submitted and for admins only.
+const toPublicSubmission = (submission) => {
+  const { reviewerNotes, ...publicFields } = submission.toObject
+    ? submission.toObject()
+    : submission;
+  return publicFields;
+};
+
 export const getSubmissionById = async (req, res) => {
   try {
     const submission = await Submission.findById(req.params.id)
-      .populate("user_id", "username displayName members")
+      .populate("user_id", "username displayName")
       .populate("week_id", "week_number title description");
 
     if (!submission) {
@@ -52,7 +60,7 @@ export const getSubmissionById = async (req, res) => {
       if (submission.status !== "approved") {
         return res.status(403).json({ message: "Submission not available" });
       }
-      return res.json(submission);
+      return res.json(toPublicSubmission(submission));
     }
 
     try {
@@ -63,7 +71,7 @@ export const getSubmissionById = async (req, res) => {
         if (submission.status !== "approved") {
           return res.status(403).json({ message: "Submission not available" });
         }
-        return res.json(submission);
+        return res.json(toPublicSubmission(submission));
       }
 
       // Guard against missing user_id on submission
@@ -73,8 +81,12 @@ export const getSubmissionById = async (req, res) => {
       }
       const isAdmin = user.role === "admin";
 
-      if (submission.status === "approved" || isOwner || isAdmin) {
+      if (isOwner || isAdmin) {
         return res.json(submission);
+      }
+
+      if (submission.status === "approved") {
+        return res.json(toPublicSubmission(submission));
       }
 
       return res
@@ -89,7 +101,7 @@ export const getSubmissionById = async (req, res) => {
         if (submission.status !== "approved") {
           return res.status(403).json({ message: "Submission not available" });
         }
-        return res.json(submission);
+        return res.json(toPublicSubmission(submission));
       }
 
       console.error("Get submission error:", authError);

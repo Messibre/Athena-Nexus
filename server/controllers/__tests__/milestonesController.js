@@ -371,9 +371,10 @@ describe("listPublicSubmissions", () => {
 
     await controller.listPublicSubmissions(req, res);
 
-    expect(MilestoneSubmission.find).toHaveBeenCalledWith({
-      status: "approved",
-    });
+    expect(MilestoneSubmission.find).toHaveBeenCalledWith(
+      { status: "approved" },
+      "-reviewerNotes",
+    );
     expect(queryChain.populate).toHaveBeenCalledWith(
       "userId",
       "username displayName",
