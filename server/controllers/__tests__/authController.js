@@ -1151,3 +1151,55 @@ describe("tests for refreshToken", () => {
     expect(res.clearCookie).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("logging in with an email from Google or GitHub", () => {
+  const answer = (data) => ({
+    ok: true,
+    headers: { get: () => "application/json" },
+    json: async () => data,
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    User.findOne.mockResolvedValue(null);
+  });
+
+  test("an unverified GitHub email is not used", async () => {
+    const fetchSpy = jest
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(answer({ id: 7, login: "someone", email: null }))
+      .mockResolvedValueOnce(
+        answer([{ email: "team@demo.test", primary: true, verified: false }]),
+      );
+
+    const profile = await funs.getProviderProfile("github", "token");
+
+    expect(profile.email).toBe("");
+    fetchSpy.mockRestore();
+  });
+
+  test("an unverified Google email never opens an existing account", async () => {
+    const user = await funs.findOrCreateOAuthUser("google", {
+      sub: "g-1234567",
+      email: "team@demo.test",
+      email_verified: false,
+    });
+
+    expect(User.findOne).toHaveBeenCalledTimes(1);
+    expect(User.findOne).toHaveBeenCalledWith({ googleId: "g-1234567" });
+    expect(user.email).toBe("");
+  });
+
+  test("a verified Google email still opens the account of the team", async () => {
+    const team = { _id: "t1", save: jest.fn() };
+    User.findOne.mockResolvedValueOnce(null).mockResolvedValueOnce(team);
+
+    const user = await funs.findOrCreateOAuthUser("google", {
+      sub: "g-1234567",
+      email: "team@demo.test",
+      email_verified: true,
+    });
+
+    expect(user).toBe(team);
+  });
+});

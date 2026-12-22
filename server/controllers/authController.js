@@ -173,7 +173,6 @@ export const getProviderProfile = async (provider, accessToken) => {
       primaryEmail =
         emails.find((item) => item.primary && item.verified)?.email ||
         emails.find((item) => item.verified)?.email ||
-        emails[0]?.email ||
         "";
     } catch (emailError) {
       primaryEmail = "";
@@ -252,7 +251,12 @@ export const buildOAuthUserData = (provider, profile) => {
   };
 };
 
-export const findOrCreateOAuthUser = async (provider, profile) => {
+export const findOrCreateOAuthUser = async (provider, providerProfile) => {
+  // The email can open an existing account, so it only counts when it is verified.
+  const profile =
+    providerProfile.email_verified === false
+      ? { ...providerProfile, email: "" }
+      : providerProfile;
   const providerField = provider === "google" ? "googleId" : "githubId";
   const providerId = String(profile.sub || profile.id || profile.node_id || "");
   const email = profile.email || "";
