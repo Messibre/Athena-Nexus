@@ -134,7 +134,7 @@ const About = () => (
         {contactLinks.map(({ label, text, href }) => (
           <div
             key={label}
-            className="grid grid-cols-[6rem_1fr] items-center gap-x-4 border-b border-line py-2"
+            className="items-center gap-x-4 sm:grid sm:grid-cols-[6rem_1fr] border-b border-line py-3 sm:py-2"
           >
             <dt className="text-muted">{label}</dt>
             <dd className="min-w-0">

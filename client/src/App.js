@@ -77,7 +77,7 @@ export function AppContent() {
       </a>
       <SeoManager />
       <Navbar />
-      <main id="main-content" ref={mainRef} tabIndex={-1} className="flex-1">
+      <main id="main-content" ref={mainRef} tabIndex={-1} className="min-h-[calc(100svh-4.25rem)] flex-1">
         <ErrorBoundary resetKey={pathname}>
           <Suspense fallback={<Loading className="min-h-[70vh]" />}>
             <Routes>

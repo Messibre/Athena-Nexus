@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import {
   LazyMotion,
   domAnimation,
@@ -145,11 +145,15 @@ const MovingGrowth = () => {
 };
 
 // Without JavaScript, and for people who prefer less motion, the same story
-// stands still: night with three dots, then morning with all of them.
+// stands still: night with three dots, then morning with all of them. It also
+// stays still for someone who scrolled before the app started, because the
+// moving version is taller and would push the page under them.
 const Growth = () => {
   const reducedMotion = useReducedMotion();
-  const still = typeof window === "undefined" || reducedMotion;
-  return still ? <StillGrowth /> : <MovingGrowth />;
+  const [alreadyScrolled] = useState(
+    () => typeof window === "undefined" || window.scrollY > 0,
+  );
+  return alreadyScrolled || reducedMotion ? <StillGrowth /> : <MovingGrowth />;
 };
 
 export default Growth;
