@@ -12,7 +12,6 @@ import {
   PageHeader,
 } from "../components/ui";
 
-export { selectTheme } from "../redux/selectors/themeSelectors";
 
 // Shows how a list is loading, or why there is nothing in it.
 const NoItems = ({ load, loadingLabel, errorTitle, children }) => {
