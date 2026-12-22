@@ -24,21 +24,21 @@ const Overview = () => {
   const queues = [
     {
       tab: "submissions",
-      name: "weekly submissions to review",
+      name: ["weekly submission", "to review"],
       action: "Review weekly submissions",
       items: pending(submissions),
       date: (item) => item.created_at,
     },
     {
       tab: "milestone-subs",
-      name: "milestone submissions to review",
+      name: ["milestone submission", "to review"],
       action: "Review milestone submissions",
       items: pending(milestoneSubmissions),
       date: (item) => item.createdAt,
     },
     {
       tab: "feedback",
-      name: "new feedback messages",
+      name: ["new feedback message"],
       action: "Read the feedback",
       items: feedback.filter((item) => item.status === "new"),
       date: (item) => item.createdAt,
@@ -64,6 +64,7 @@ const Overview = () => {
       <ul aria-label="Waiting" className="border-b border-line">
         {queues.map((queue) => {
           const since = oldest(queue.items, queue.date);
+          const [noun, task = ""] = queue.name;
           return (
             <li
               key={queue.tab}
@@ -74,7 +75,9 @@ const Overview = () => {
                   {queue.items.length}
                 </span>
                 <span className="min-w-0">
-                  <span className="text-strong">{queue.name}</span>
+                  <span className="text-strong">
+                    {`${noun}${queue.items.length === 1 ? "" : "s"} ${task}`}
+                  </span>
                   {since && (
                     <span className="block text-sm text-muted">
                       The oldest is from {formatDate(since)}.
