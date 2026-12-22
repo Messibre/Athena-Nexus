@@ -54,6 +54,15 @@
   ],
   "headers": [
     {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
       "source": "/:page(login|signup|dashboard|submit|settings|admin){/}?",
       "headers": [
         {

@@ -36,8 +36,9 @@ test("the API comes first and the 404 page comes last", () => {
 });
 
 test("account pages are kept out of search and public pages are not", () => {
-  const header = config.headers.find(({ headers }) =>
-    headers.some(({ key }) => key === "X-Robots-Tag"),
+  const header = config.headers.find(
+    ({ source, headers }) =>
+      named(source) && headers.some(({ key }) => key === "X-Robots-Tag"),
   );
   const hidden = named(header.source).map((page) => `/${page}`);
 

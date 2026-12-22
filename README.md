@@ -89,6 +89,8 @@ Recommended / optional:
 Frontend env (optional):
 
 - `REACT_APP_API_URL` (set for non-proxied environments)
+- `REACT_APP_SITE_URL` (public address for link previews, sitemap and canonical tags, default `https://athena-nexus.vercel.app`)
+- `REACT_APP_GOOGLE_SITE_VERIFICATION` (Search Console code, no tag when empty)
 
 ### Generate JWT Secret
 

@@ -103,9 +103,10 @@ ${indexedPaths
 
 // Pages that must stay out of search say so themselves. They are not listed
 // here, because a crawler that cannot open a page never sees its "noindex".
+// The API stays open here on purpose. A crawler that runs our pages needs it, and
+// vercel.json marks its answers as noindex.
 export const robots = () => `User-agent: *
 Allow: /
-Disallow: /api/
 
 Sitemap: ${addressOf("/sitemap.xml")}
 `;

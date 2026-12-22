@@ -160,11 +160,9 @@ describe("files for crawlers", () => {
     ).toEqual(indexedPaths.map((path) => `${siteUrl}${path}`));
   });
 
-  test("robots.txt closes the API but leaves noindex pages open to read", () => {
+  test("robots.txt leaves noindex pages and the API open to read", () => {
     const rules = robots().split("\n");
-    expect(rules.filter((line) => line.startsWith("Disallow"))).toEqual([
-      "Disallow: /api/",
-    ]);
+    expect(rules.filter((line) => line.startsWith("Disallow"))).toEqual([]);
     expect(rules).toContain(`Sitemap: ${siteUrl}/sitemap.xml`);
   });
 
