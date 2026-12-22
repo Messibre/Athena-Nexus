@@ -27,7 +27,7 @@ const stored = [
   },
   {
     name: "Feedback",
-    text: "Your message, the page you sent it from, the type of browser, and your email address if you give one. We do not link it to your account.",
+    text: "Your message, the page you sent it from, the type of browser, and your email address if you give one. We do not store your account with it, but the address of the page can point to your project.",
   },
 ];
 
