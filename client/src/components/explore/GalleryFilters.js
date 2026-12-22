@@ -1,7 +1,7 @@
 import React from "react";
 import { Button, Field } from "../ui";
 
-export const noFilters = { search: "", week: "all", tag: "all" };
+export const noFilters = { search: "", week: "all", kind: "all" };
 
 export const isFiltering = (filters) =>
   Object.keys(noFilters).some((name) => filters[name] !== noFilters[name]);
@@ -14,8 +14,8 @@ const GalleryFilters = ({
   filters,
   onChange,
   weekOptions,
-  tagLabel,
-  tagOptions,
+  kindLabel,
+  kindOptions,
   summary,
   summaryRef,
   onClear,
@@ -25,7 +25,7 @@ const GalleryFilters = ({
 
   return (
     <div role="search" className="mt-6">
-      <div className="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_minmax(0,1fr)] md:gap-x-6">
+      <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-x-4 gap-y-5 md:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_minmax(0,1fr)] md:gap-x-6">
         <Field
           label="Search"
           type="search"
@@ -34,7 +34,7 @@ const GalleryFilters = ({
           onChange={change}
           placeholder="Team, challenge or word"
           className="col-span-2 md:col-span-1"
-          controlClassName={height}
+          controlClassName={`${height} [&::-webkit-search-cancel-button]:grayscale`}
         />
         {weekOptions && (
           <Field
@@ -56,22 +56,22 @@ const GalleryFilters = ({
         )}
         <Field
           as="select"
-          label={tagLabel}
-          name="tag"
-          value={filters.tag}
+          label={kindLabel}
+          name="kind"
+          value={filters.kind}
           onChange={change}
           className="min-w-0"
           controlClassName={height}
         >
           <option value="all">All</option>
-          {tagOptions.map((tag) => (
-            <option key={tag} value={tag}>
-              {tag}
+          {kindOptions.map((kind) => (
+            <option key={kind} value={kind}>
+              {kind}
             </option>
           ))}
         </Field>
       </div>
-      <div className="mt-3 flex min-h-touch flex-wrap items-center gap-x-3">
+      <div className="mt-3 flex min-h-touch flex-wrap items-center gap-x-6">
         <p
           ref={summaryRef}
           role="status"
@@ -81,7 +81,7 @@ const GalleryFilters = ({
           {summary}
         </p>
         {onClear && (
-          <Button variant="quiet" onClick={onClear}>
+          <Button variant="quiet" className="!px-0" onClick={onClear}>
             Clear search and filters
           </Button>
         )}

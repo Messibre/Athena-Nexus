@@ -13,6 +13,7 @@ export const weekLabel = ({ week_number, title }) =>
 
 export const fromWeekly = (submission) => {
   const week = submission.week_id;
+  const tags = (submission.tags || []).map((tag) => tagNames[tag] || tag);
   return {
     ...teamOf(submission.user_id),
     id: submission._id,
@@ -22,7 +23,8 @@ export const fromWeekly = (submission) => {
     groupTitle: week?.title || "",
     groupNote: week ? `Week ${week.week_number}` : "Other projects",
     text: submission.description || "",
-    tags: (submission.tags || []).map((tag) => tagNames[tag] || tag),
+    tags,
+    kinds: tags,
     repoUrl: submission.github_repo_url,
     liveUrl: submission.github_live_demo_url,
     picture: submission.screenshotUrl,
@@ -43,14 +45,15 @@ export const fromMilestone = (submission) => {
         .filter(Boolean)
         .join(", ") || "Other milestones",
     text: submission.notes || "",
-    tags: topic?.name ? [topic.name] : [],
+    tags: [],
+    kinds: topic?.name ? [topic.name] : [],
     repoUrl: submission.repoUrl,
     liveUrl: submission.demoUrl,
     picture: "",
   };
 };
 
-export const matches = (project, { search, week, tag }) => {
+export const matches = (project, { search, week, kind }) => {
   const text = [
     project.team,
     project.username,
@@ -60,7 +63,7 @@ export const matches = (project, { search, week, tag }) => {
   return (
     text.join("\n").toLowerCase().includes(search.trim().toLowerCase()) &&
     (week === "all" || project.weekId === week) &&
-    (tag === "all" || project.tags.includes(tag))
+    (kind === "all" || project.kinds.includes(kind))
   );
 };
 

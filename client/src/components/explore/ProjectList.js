@@ -33,11 +33,8 @@ const ProjectList = ({ projects }) => {
   return (
     <div ref={listRef} className="space-y-20">
       {groupUp(projects.slice(0, limit)).map((group) => (
-        <section key={group.id} aria-labelledby={`group-${group.id}`}>
-          <h2
-            id={`group-${group.id}`}
-            className="mb-6 text-3xl font-extralight"
-          >
+        <section key={group.id}>
+          <h2 className="mb-6 text-3xl font-extralight">
             {group.title || group.note}
             {group.title && (
               <span className="mt-1 block text-lg font-light text-ink">

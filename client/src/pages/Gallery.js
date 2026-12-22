@@ -71,8 +71,8 @@ const Gallery = () => {
     () => projects.filter((project) => matches(project, filters)),
     [projects, filters],
   );
-  const tags = useMemo(
-    () => [...new Set(projects.flatMap((project) => project.tags))].sort(),
+  const kinds = useMemo(
+    () => [...new Set(projects.flatMap((project) => project.kinds))].sort(),
     [projects],
   );
   const listedWeeks = useMemo(() => weeksIn(weekly), [weekly]);
@@ -128,7 +128,11 @@ const Gallery = () => {
     <div className="shell-wide pb-20">
       <PageHeader
         title="Gallery"
-        actions={<Button to="/submit">Submit your project</Button>}
+        actions={
+          <Button to="/submit" className="whitespace-nowrap">
+            Submit your project
+          </Button>
+        }
       >
         Projects our teams built. We review each one before it appears here.
       </PageHeader>
@@ -143,8 +147,8 @@ const Gallery = () => {
         filters={filters}
         onChange={setFilters}
         weekOptions={isWeekly ? weekOptions : undefined}
-        tagLabel={isWeekly ? "Type" : "Topic"}
-        tagOptions={tags}
+        kindLabel={isWeekly ? "Type" : "Topic"}
+        kindOptions={kinds}
         summary={summary()}
         summaryRef={summaryRef}
         onClear={shown.length && isFiltering(filters) ? showAll : undefined}
