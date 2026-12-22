@@ -202,6 +202,16 @@ describe("dashboard", () => {
     expect(within(earlier).getAllByRole("listitem")).toHaveLength(1);
   });
 
+  test("a note on an approved project is shown too", async () => {
+    open("/dashboard", {
+      projects: [
+        project("s4", active, { status: "approved", reviewerNotes: "Nice tests." }),
+      ],
+    });
+
+    expect(await nextStep()).toHaveTextContent("Nice tests.");
+  });
+
   test("a rejected project after the deadline offers no edit, because the server refuses it", async () => {
     const week = { ...active, deadlineDate: inDays(-1) };
     open("/dashboard", {

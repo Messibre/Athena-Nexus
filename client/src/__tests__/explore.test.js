@@ -311,6 +311,34 @@ describe("milestones", () => {
     );
   });
 
+  test("text the server tidied up does not count as unsent", async () => {
+    const saved = work("ch1", "pending", {
+      repoUrl: "https://github.com/ada/two",
+      notes: "New text",
+    });
+    openApp("/milestones", {
+      user: ada,
+      replies: { "/api/milestones/submissions/my": [work("ch1", "pending")] },
+    });
+    localStorage.setItem(
+      "athena-milestones-resume:u1",
+      JSON.stringify({ ...place, challengeId: "ch1" }),
+    );
+    mock.onPut("/api/milestones/submissions/s-ch1").reply(200, saved);
+
+    const repo = await main().findByLabelText(/GitHub repo/);
+    await userEvent.clear(repo);
+    await userEvent.type(repo, "https://github.com/ada/two.git");
+    mock.onGet("/api/milestones/submissions/my").reply(200, [saved]);
+    await userEvent.click(await button("Save changes"));
+
+    expect(await main().findByText("Your changes are saved")).toBeVisible();
+    await waitFor(() => expect(repo).toHaveValue("https://github.com/ada/two"));
+    await waitFor(() =>
+      expect(main().queryByText(/changes here that you did not send/)).toBeNull(),
+    );
+  });
+
   test("approved work shows no form", async () => {
     localStorage.setItem(
       "athena-milestones-resume:u1",

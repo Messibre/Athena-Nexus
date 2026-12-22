@@ -16,7 +16,7 @@ const withReload = (load) => () =>
     },
     (error) => {
       try {
-        if (!sessionStorage.getItem(RELOADED_KEY)) {
+        if (navigator.onLine && !sessionStorage.getItem(RELOADED_KEY)) {
           sessionStorage.setItem(RELOADED_KEY, "1");
           window.location.reload();
           return new Promise(() => {});

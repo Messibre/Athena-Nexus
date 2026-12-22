@@ -10,6 +10,7 @@ import { showErrors } from "../components/account/formHelpers";
 import { Button, Field } from "../components/ui";
 import { contacts } from "../content/site";
 import { selectAuthActionLoading } from "../redux/selectors/authSelectors";
+import { readItem } from "../utils/storage";
 
 const LAST_ROUTE_KEY = "lastRoute.v1";
 
@@ -56,7 +57,7 @@ const Login = () => {
 
     try {
       await dispatch(login({ username, password })).unwrap();
-      const lastRoute = localStorage.getItem(LAST_ROUTE_KEY);
+      const lastRoute = readItem(LAST_ROUTE_KEY);
       navigate(lastRoute || "/dashboard");
     } catch (err) {
       flushSync(() => setError(loginMessage(err || "Login failed")));
@@ -67,7 +68,7 @@ const Login = () => {
   const handleOAuthLogin = async (provider) => {
     setError("");
 
-    const returnTo = localStorage.getItem(LAST_ROUTE_KEY) || "/dashboard";
+    const returnTo = readItem(LAST_ROUTE_KEY) || "/dashboard";
     const apiBase = process.env.REACT_APP_API_URL || "";
     window.location.href = `${apiBase}/api/auth/oauth/${provider}/start?returnTo=${encodeURIComponent(returnTo)}`;
   };

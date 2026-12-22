@@ -104,8 +104,9 @@ const MilestoneForm = ({ userId, challenge, submission, next, onOpenNext }) => {
     const { repoUrl, demoUrl, notes } = work;
     setSending(true);
     try {
+      let saved;
       if (submission) {
-        const saved = await dispatch(
+        saved = await dispatch(
           updateMilestoneSubmission({
             id: submission._id,
             payload: { repoUrl, demoUrl, notes },
@@ -117,7 +118,7 @@ const MilestoneForm = ({ userId, challenge, submission, next, onOpenNext }) => {
           text: afterSaving(saved?.status),
         });
       } else {
-        await dispatch(
+        saved = await dispatch(
           createMilestoneSubmission({
             challengeId: challenge._id,
             repoUrl,
@@ -132,6 +133,8 @@ const MilestoneForm = ({ userId, challenge, submission, next, onOpenNext }) => {
         });
       }
       clearDraft(draft);
+      // The server tidies the links and the text, so show what it really stored.
+      if (saved?.repoUrl) setWork(workFrom(saved));
       dispatch(fetchMyMilestoneSubmissions());
     } catch (error) {
       setResult({

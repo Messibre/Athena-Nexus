@@ -21,6 +21,7 @@ import { selectUser } from "./redux/selectors/authSelectors";
 import { selectTheme } from "./redux/selectors/themeSelectors";
 import { fetchMe } from "./redux/thunks/authThunks";
 import { routes } from "./routes";
+import { writeItem } from "./utils/storage";
 
 const LAST_ROUTE_KEY = "lastRoute.v1";
 // Login returns people to the last page they used. These are not worth returning to.
@@ -50,7 +51,7 @@ export function AppContent() {
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute("content", theme === "dark" ? "#232826" : "#fcfdfb");
-    localStorage.setItem("theme", theme);
+    writeItem("theme", theme);
   }, [theme]);
 
   useEffect(() => {
@@ -58,8 +59,9 @@ export function AppContent() {
   }, [user, dispatch]);
 
   useEffect(() => {
-    if (!NOT_REMEMBERED.includes(pathname)) {
-      localStorage.setItem(LAST_ROUTE_KEY, `${pathname}${search || ""}`);
+    // "//host" would send people to another site after they log in.
+    if (!NOT_REMEMBERED.includes(pathname) && !pathname.startsWith("//")) {
+      writeItem(LAST_ROUTE_KEY, `${pathname}${search || ""}`);
     }
   }, [pathname, search]);
 

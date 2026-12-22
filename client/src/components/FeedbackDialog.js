@@ -7,7 +7,7 @@ const MAX_MESSAGE = 1000;
 
 export const openFeedback = () => window.dispatchEvent(new Event(OPEN_EVENT));
 
-const empty = { category: "suggestion", message: "", email: "" };
+const empty = { category: "bug", message: "", email: "" };
 
 const FeedbackDialog = () => {
   const [isOpen, setIsOpen] = useState(false);

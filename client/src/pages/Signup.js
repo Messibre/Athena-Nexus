@@ -10,6 +10,7 @@ import { isEmail, showErrors } from "../components/account/formHelpers";
 import { passwordError, passwordHint } from "../components/account/passwordRule";
 import { Button, Field } from "../components/ui";
 import { selectAuthActionLoading } from "../redux/selectors/authSelectors";
+import { readItem } from "../utils/storage";
 
 const LAST_ROUTE_KEY = "lastRoute.v1";
 
@@ -70,7 +71,7 @@ const Signup = () => {
           members: formData.members,
         }),
       ).unwrap();
-      const lastRoute = localStorage.getItem(LAST_ROUTE_KEY);
+      const lastRoute = readItem(LAST_ROUTE_KEY);
       navigate(lastRoute || "/dashboard");
     } catch (err) {
       if (/username already exists/i.test(err)) {
@@ -93,7 +94,7 @@ const Signup = () => {
   const handleOAuthSignup = async (provider) => {
     setError("");
 
-    const returnTo = localStorage.getItem(LAST_ROUTE_KEY) || "/dashboard";
+    const returnTo = readItem(LAST_ROUTE_KEY) || "/dashboard";
     const apiBase = process.env.REACT_APP_API_URL || "";
     window.location.href = `${apiBase}/api/auth/oauth/${provider}/start?returnTo=${encodeURIComponent(returnTo)}`;
   };

@@ -86,7 +86,7 @@ const ThisWeek = ({ week, project, projectsFailed }) => {
             Your project
           </h2>
           {project && <StatusTag status={project.status} className="mt-2" />}
-          {project?.status === "rejected" && (
+          {(project?.reviewerNotes || project?.status === "rejected") && (
             <ReviewNote note={project.reviewerNotes} className="mt-4" />
           )}
           <p className="mt-4 max-w-text">
