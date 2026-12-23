@@ -1,37 +1,109 @@
-import React, { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import React, { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { Menu, Moon, SunMedium, X, ArrowLeft } from "lucide-react";
+import { ArrowLeft, Menu, Moon, Sun, X } from "lucide-react";
 import { logoutSession } from "../redux/thunks/authThunks";
 import { toggleTheme } from "../redux/slices/themeSlice";
 import {
-  selectUser,
-  selectIsAuthenticated,
+  selectAuthLoading,
   selectIsAdmin,
+  selectIsAuthenticated,
+  selectUser,
 } from "../redux/selectors/authSelectors";
 import { selectTheme } from "../redux/selectors/themeSelectors";
+import { Button } from "./ui";
+
+const publicLinks = [
+  { to: "/challenges", label: "Challenges" },
+  { to: "/milestones", label: "Milestones" },
+  { to: "/gallery", label: "Gallery" },
+  { to: "/about", label: "About" },
+];
+
+const teamLinks = [
+  { to: "/dashboard", label: "Dashboard" },
+  { to: "/submit", label: "Submit a project" },
+  { to: "/settings", label: "Settings" },
+];
+
+const teamPages = ["/dashboard", "/submit", "/settings", "/admin"];
+
+const iconButton =
+  "flex h-11 w-11 shrink-0 items-center justify-center rounded text-strong transition-colors hover:bg-raised";
+
+const barLink = ({ isActive }) =>
+  `inline-flex min-h-touch items-center px-2 text-base transition-colors hover:text-strong ${
+    isActive
+      ? "text-strong underline decoration-1 underline-offset-8"
+      : "text-ink"
+  }`;
+
+const menuLink = ({ isActive }) =>
+  `flex min-h-[3.25rem] items-center border-b border-line text-xl ${
+    isActive ? "text-strong underline decoration-1 underline-offset-8" : "text-ink"
+  }`;
 
 const Navbar = () => {
   const dispatch = useDispatch();
-  const location = useLocation();
+  const { pathname } = useLocation();
   const navigate = useNavigate();
   const user = useSelector(selectUser);
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const isAdmin = useSelector(selectIsAdmin);
+  const checkingAccount = useSelector(selectAuthLoading);
   const theme = useSelector(selectTheme);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+  const menuButtonRef = useRef(null);
 
-  const isHomePage = location.pathname === "/";
+  const isHome = pathname === "/";
+  const name = user?.displayName || user?.username;
+  const showGuest =
+    !isAuthenticated && !(checkingAccount && teamPages.includes(pathname));
+  const memberLinks = isAdmin
+    ? [...teamLinks, { to: "/admin", label: "Admin" }]
+    : teamLinks;
+
+  useEffect(() => setMenuOpen(false), [pathname]);
 
   useEffect(() => {
-    document.body.style.overflow = isMobileMenuOpen ? "hidden" : "";
+    if (!menuOpen) return undefined;
+
+    document.body.style.overflow = "hidden";
+    const menuButton = menuButtonRef.current;
+    menuRef.current?.querySelector("a")?.focus();
+
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key !== "Tab") return;
+      const items = [
+        menuButton,
+        ...menuRef.current.querySelectorAll("a, button"),
+      ];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === menuButton) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        menuButton.focus();
+      }
+    };
+    const wide = window.matchMedia?.("(min-width: 1280px)");
+    const onWide = () => setMenuOpen(false);
+
+    document.addEventListener("keydown", onKeyDown);
+    wide?.addEventListener?.("change", onWide);
     return () => {
       document.body.style.overflow = "";
+      document.removeEventListener("keydown", onKeyDown);
+      wide?.removeEventListener?.("change", onWide);
+      menuButton?.focus({ preventScroll: true });
     };
-  }, [isMobileMenuOpen]);
+  }, [menuOpen]);
 
   const handleLogout = async () => {
-    setIsMobileMenuOpen(false);
+    setMenuOpen(false);
     try {
       await dispatch(logoutSession());
     } finally {
@@ -39,269 +111,161 @@ const Navbar = () => {
     }
   };
 
-  // Consistent Bold Silver / High Contrast Link Classes
-  const linkClass =
-    "text-xs font-black uppercase tracking-widest text-white transition-all hover:text-neutral-300 drop-shadow-md";
-
-  const mobileDrawerLinkClass =
-    "block w-full rounded-xl px-4 py-3 text-left text-xs font-black uppercase tracking-widest text-slate-100 transition-all hover:bg-white/10 hover:text-white";
-
-  const closeMobileMenu = () => setIsMobileMenuOpen(false);
-
   const handleBack = () => {
-    const mobileBackEvent = new Event("app:mobile-back", {
-      cancelable: true,
-    });
-    const wasHandledByPage = !window.dispatchEvent(mobileBackEvent);
+    // A page with its own inner steps handles "back" itself and cancels the event.
+    const mobileBackEvent = new Event("app:mobile-back", { cancelable: true });
+    if (!window.dispatchEvent(mobileBackEvent)) return;
 
-    if (wasHandledByPage) {
-      return;
-    }
-
-    if (window.history.length > 1) {
-      navigate(-1);
-      return;
-    }
-    navigate("/");
+    if (window.history.length > 1) navigate(-1);
+    else navigate("/");
   };
 
   return (
-    <>
-      <nav className="sticky top-0 left-0 right-0 z-50 border-b border-white/10 bg-black/10 backdrop-blur-md">
-        <div className="container mx-auto flex items-center justify-between px-6 py-5">
-          <div className="flex items-center gap-2 md:gap-3">
-            {!isHomePage && (
-              <button
-                onClick={handleBack}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/40 bg-white/10 text-white transition-all hover:bg-white hover:text-black"
-                aria-label="Go back"
-              >
-                <ArrowLeft size={16} />
-              </button>
-            )}
-
-            <Link
-              to="/"
-              className="text-xl md:text-2xl font-black tracking-tighter text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]"
-              onClick={closeMobileMenu}
+    <header
+      className={`${isHome ? "night" : "border-b border-line"} ${isHome && !menuOpen ? "relative" : "sticky top-0"} z-50 bg-page text-ink`}
+    >
+      <div className="shell-wide flex min-h-[4.25rem] items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-1">
+          {!isHome && (
+            <button
+              type="button"
+              onClick={handleBack}
+              className={`${iconButton} -ml-3`}
+              aria-label="Go back"
             >
-              Athena{" "}
-              <span className="bg-gradient-to-b from-white to-neutral-500 bg-clip-text text-transparent">
-                Nexus
-              </span>
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-8">
-            <div className="hidden items-center gap-8 md:flex">
-              <Link to="/" className={linkClass}>
-                Home
-              </Link>
-              <Link to="/challenges" className={linkClass}>
-                Challenges
-              </Link>
-              <Link to="/milestones" className={linkClass}>
-                Milestones
-              </Link>
-              <Link to="/gallery" className={linkClass}>
-                Gallery
-              </Link>
-              <Link to="/about" className={linkClass}>
-                About
-              </Link>
-            </div>
-
-            <div className="h-6 w-[1px] bg-white/20 hidden md:block" />
-
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => dispatch(toggleTheme())}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-all hover:bg-white hover:text-black"
-                aria-label={
-                  theme === "light"
-                    ? "Switch to dark mode"
-                    : "Switch to light mode"
-                }
-              >
-                {theme === "light" ? (
-                  <Moon size={16} />
-                ) : (
-                  <SunMedium size={16} />
-                )}
-              </button>
-
-              <button
-                onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-                className="md:hidden flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-all hover:bg-white hover:text-black"
-                aria-label="Toggle menu"
-              >
-                {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-              </button>
-            </div>
-
-            <div className="flex items-center gap-4">
-              {isAuthenticated ? (
-                <>
-                  <div className="hidden items-center gap-6 md:flex">
-                    <Link to="/dashboard" className={linkClass}>
-                      Dashboard
-                    </Link>
-                    {isAdmin && (
-                      <Link
-                        to="/admin"
-                        className={`${linkClass} text-primary brightness-125`}
-                      >
-                        Admin
-                      </Link>
-                    )}
-                  </div>
-
-                  <span className="hidden sm:inline text-xs font-bold text-neutral-300">
-                    {user?.displayName || user?.username}
-                  </span>
-
-                  <button
-                    onClick={handleLogout}
-                    className="hidden md:inline rounded-full bg-gradient-to-b from-white to-neutral-400 px-6 py-2 text-xs font-black uppercase text-black shadow-lg transition-all hover:scale-105"
-                  >
-                    Logout
-                  </button>
-                </>
-              ) : (
-                <Link
-                  to="/login"
-                  className="rounded-full bg-gradient-to-b from-white to-neutral-400 px-8 py-2.5 text-xs font-black uppercase text-black shadow-lg transition-all hover:scale-105"
-                >
-                  Login
-                </Link>
-              )}
-            </div>
-          </div>
+              <ArrowLeft size={20} strokeWidth={1.5} aria-hidden="true" />
+            </button>
+          )}
+          <Link
+            to="/"
+            className="inline-flex min-h-touch items-center whitespace-nowrap text-lg font-normal text-strong"
+          >
+            Athena Nexus
+          </Link>
         </div>
-      </nav>
 
-      {isMobileMenuOpen && (
-        <div className="md:hidden fixed inset-0 z-[70]">
+        <nav
+          aria-label="Main"
+          className="ml-auto hidden items-center gap-3 xl:flex"
+        >
+          {publicLinks.map(({ to, label }) => (
+            <NavLink key={to} to={to} className={barLink}>
+              {label}
+            </NavLink>
+          ))}
+          {isAuthenticated && (
+            <NavLink to="/dashboard" className={barLink}>
+              Dashboard
+            </NavLink>
+          )}
+          {isAdmin && (
+            <NavLink to="/admin" className={barLink}>
+              Admin
+            </NavLink>
+          )}
+        </nav>
+
+        <div className="flex shrink-0 items-center sm:gap-1 xl:ml-4">
           <button
-            className="absolute inset-0 bg-black/75"
-            onClick={closeMobileMenu}
-            aria-label="Close menu overlay"
-          />
+            type="button"
+            onClick={() => dispatch(toggleTheme())}
+            className={iconButton}
+            aria-label={
+              theme === "light" ? "Switch to dark mode" : "Switch to light mode"
+            }
+          >
+            {theme === "light" ? (
+              <Moon size={20} strokeWidth={1.5} aria-hidden="true" />
+            ) : (
+              <Sun size={20} strokeWidth={1.5} aria-hidden="true" />
+            )}
+          </button>
 
-          <aside className="absolute inset-0 bg-[#120a21]/96 backdrop-blur-xl overflow-y-auto px-5 pt-20 pb-8">
-            <div className="flex items-center justify-between mb-6">
-              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#8b5cf6]">
-                Navigation
-              </p>
-              <button
-                onClick={closeMobileMenu}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 text-white"
-                aria-label="Close menu"
+          {showGuest && (
+            <Button
+              to="/login"
+              variant="quiet"
+              className="whitespace-nowrap px-2"
+            >
+              Log in
+            </Button>
+          )}
+          {isAuthenticated && (
+            <>
+              <Link
+                to="/settings"
+                title={name}
+                className="hidden min-h-touch max-w-[11rem] items-center px-2 text-ink transition-colors hover:text-strong xl:inline-flex"
               >
-                <X size={16} />
-              </button>
-            </div>
+                <span className="truncate">{name}</span>
+                <span className="sr-only">, settings</span>
+              </Link>
+              <Button
+                variant="quiet"
+                onClick={handleLogout}
+                className="hidden xl:inline-flex"
+              >
+                Log out
+              </Button>
+            </>
+          )}
 
-            <nav className="space-y-2 rounded-2xl border border-white/10 bg-black/25 p-3">
-              <Link
-                to="/"
-                className={mobileDrawerLinkClass}
-                onClick={closeMobileMenu}
-              >
-                Home
-              </Link>
-              <Link
-                to="/challenges"
-                className={mobileDrawerLinkClass}
-                onClick={closeMobileMenu}
-              >
-                Challenges
-              </Link>
-              <Link
-                to="/milestones"
-                className={mobileDrawerLinkClass}
-                onClick={closeMobileMenu}
-              >
-                Milestones
-              </Link>
-              <Link
-                to="/gallery"
-                className={mobileDrawerLinkClass}
-                onClick={closeMobileMenu}
-              >
-                Gallery
-              </Link>
-              <Link
-                to="/about"
-                className={mobileDrawerLinkClass}
-                onClick={closeMobileMenu}
-              >
-                About
-              </Link>
+          <button
+            ref={menuButtonRef}
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            className={`${iconButton} -mr-3 xl:hidden`}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="site-menu"
+          >
+            {menuOpen ? (
+              <X size={22} strokeWidth={1.5} aria-hidden="true" />
+            ) : (
+              <Menu size={22} strokeWidth={1.5} aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </div>
 
-              {isAuthenticated && (
-                <>
-                  <Link
-                    to="/dashboard"
-                    className={mobileDrawerLinkClass}
-                    onClick={closeMobileMenu}
-                  >
-                    Dashboard
-                  </Link>
-                  <Link
-                    to="/settings"
-                    className={mobileDrawerLinkClass}
-                    onClick={closeMobileMenu}
-                  >
-                    Settings
-                  </Link>
-                  <Link
-                    to="/submit"
-                    className={mobileDrawerLinkClass}
-                    onClick={closeMobileMenu}
-                  >
-                    Submit
-                  </Link>
-                  {isAdmin && (
-                    <Link
-                      to="/admin"
-                      className={mobileDrawerLinkClass}
-                      onClick={closeMobileMenu}
-                    >
-                      Admin
-                    </Link>
-                  )}
-                </>
-              )}
-            </nav>
-
-            <div className="mt-8 pt-6 border-t border-white/10">
+      {menuOpen && (
+        <div
+          id="site-menu"
+          ref={menuRef}
+          className="absolute inset-x-0 top-full h-[calc(100dvh-4.25rem)] overflow-y-auto border-t border-line bg-page xl:hidden"
+        >
+          <nav aria-label="Menu" className="shell-wide pb-10 pt-2">
+            {isAuthenticated && (
+              <p className="break-words pb-1 pt-4 text-muted">{name}</p>
+            )}
+            {(isAuthenticated ? memberLinks : []).map(({ to, label }) => (
+              <NavLink key={to} to={to} className={menuLink}>
+                {label}
+              </NavLink>
+            ))}
+            {publicLinks.map(({ to, label }) => (
+              <NavLink key={to} to={to} className={menuLink}>
+                {label}
+              </NavLink>
+            ))}
+            <div className="mt-8 flex flex-col gap-3">
               {isAuthenticated ? (
-                <>
-                  <p className="text-xs font-bold text-slate-300 mb-3">
-                    {user?.displayName || user?.username}
-                  </p>
-                  <button
-                    onClick={handleLogout}
-                    className="w-full rounded-xl border border-white/40 bg-transparent px-4 py-3 text-xs font-black uppercase tracking-wider text-white transition-all hover:bg-white hover:text-black"
-                  >
-                    Logout
-                  </button>
-                </>
+                <Button variant="secondary" onClick={handleLogout}>
+                  Log out
+                </Button>
               ) : (
-                <Link
-                  to="/login"
-                  onClick={closeMobileMenu}
-                  className="block w-full text-center rounded-xl bg-gradient-to-b from-white to-neutral-400 px-4 py-3 text-xs font-black uppercase text-black shadow-lg"
-                >
-                  Login
-                </Link>
+                <>
+                  <Button to="/signup">Register your team</Button>
+                  <Button to="/login" variant="secondary">
+                    Log in
+                  </Button>
+                </>
               )}
             </div>
-          </aside>
+          </nav>
         </div>
       )}
-    </>
+    </header>
   );
 };
 

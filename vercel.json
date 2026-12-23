@@ -35,11 +35,42 @@
       "destination": "/client/$1"
     },
     {
-      "source": "/(.*)",
+      "source": "/",
       "destination": "/client/index.html"
+    },
+    {
+      "source": "/:page(about|challenges|milestones|gallery|privacy|terms|login|signup|dashboard|submit|settings|admin){/}?",
+      "destination": "/client/site/:page.html"
+    },
+    {
+      "source": "/gallery/:weekId{/}?",
+      "destination": "/client/site/gallery-week.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/client/404.html",
+      "statusCode": 404
     }
   ],
   "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/:page(login|signup|dashboard|submit|settings|admin){/}?",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
     {
       "source": "/static/(.*)",
       "headers": [

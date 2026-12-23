@@ -1,189 +1,134 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
+import React, { Suspense, useEffect, useRef } from "react";
 import {
-  BrowserRouter as Router,
-  Routes,
+  BrowserRouter,
   Route,
+  Routes,
+  matchPath,
   useLocation,
+  useNavigationType,
 } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Analytics } from "@vercel/analytics/react";
-import PrivateRoute from "./components/PrivateRoute";
 import AdminRoute from "./components/AdminRoute";
-import { fetchMe } from "./redux/thunks/authThunks";
-import { selectTheme } from "./redux/selectors/themeSelectors";
-import { selectUser } from "./redux/selectors/authSelectors";
-import MiniModal from "./components/MiniModal";
-import WelcomeModal, { shouldShowWelcome } from "./components/WelcomeModal";
-import CookieConsent from "./components/CookieConsent";
+import AppNotices from "./components/AppNotices";
+import ErrorBoundary from "./components/ErrorBoundary";
+import FeedbackDialog from "./components/FeedbackDialog";
+import Footer from "./components/Footer";
+import Navbar from "./components/Navbar";
+import PrivateRoute from "./components/PrivateRoute";
 import SeoManager from "./components/SeoManager";
-import FeedbackButton from "./components/FeedbackButton";
-import LoadingScreen from "./components/LoadingScreen";
-import "./App.css";
-
-const Home = lazy(() => import("./pages/Home"));
-const Login = lazy(() => import("./pages/Login"));
-const Signup = lazy(() => import("./pages/Signup"));
-const Dashboard = lazy(() => import("./pages/Dashboard"));
-const Submit = lazy(() => import("./pages/Submit"));
-const Settings = lazy(() => import("./pages/Settings"));
-const Challenges = lazy(() => import("./pages/Challenges"));
-const Gallery = lazy(() => import("./pages/Gallery"));
-const AdminPanel = lazy(() => import("./pages/AdminPanel"));
-const About = lazy(() => import("./pages/About"));
-const Milestones = lazy(() => import("./pages/Milestones"));
-const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
-const TermsOfService = lazy(() => import("./pages/TermsOfService"));
-const NotFound = lazy(() => import("./pages/NotFound"));
+import { Loading } from "./components/ui";
+import { selectUser } from "./redux/selectors/authSelectors";
+import { selectTheme } from "./redux/selectors/themeSelectors";
+import { fetchMe } from "./redux/thunks/authThunks";
+import { routes } from "./routes";
+import { writeItem } from "./utils/storage";
 
 const LAST_ROUTE_KEY = "lastRoute.v1";
+// Login returns people to the last page they used. These are not worth returning to.
+const NOT_REMEMBERED = [
+  "/",
+  "/about",
+  "/login",
+  "/signup",
+  "/privacy",
+  "/terms",
+];
+const isWorthReturning = (pathname) =>
+  !NOT_REMEMBERED.includes(pathname) &&
+  routes.some(({ path }) => path !== "*" && matchPath(path, pathname));
 
-function AppContent() {
+const guards = { team: PrivateRoute, admin: AdminRoute };
+
+// Query strings can hold ids and tokens, so analytics only sees the plain address.
+const withoutQuery = (event) => ({
+  ...event,
+  url: event.url.split(/[?#]/)[0],
+});
+
+export function AppContent() {
   const dispatch = useDispatch();
   const theme = useSelector(selectTheme);
   const user = useSelector(selectUser);
-  const location = useLocation();
+  const { pathname, search } = useLocation();
+  const navigationType = useNavigationType();
   const mainRef = useRef(null);
-  const [modalState, setModalState] = useState({
-    open: false,
-    title: "Error",
-    message: "",
-  });
-
-  const [showWelcome, setShowWelcome] = useState(false);
-
-  useEffect(() => {
-    try {
-      if (shouldShowWelcome()) setShowWelcome(true);
-    } catch {
-      // ignore
-    }
-  }, []);
+  const previousPath = useRef(pathname);
 
   useEffect(() => {
     const root = document.documentElement;
-
-    if (theme === "dark") {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-
+    root.classList.toggle("dark", theme === "dark");
     root.setAttribute("data-theme", theme);
-    localStorage.setItem("theme", theme);
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", theme === "dark" ? "#232826" : "#fcfdfb");
+    writeItem("theme", theme);
   }, [theme]);
 
   useEffect(() => {
-    if (!user) {
-      dispatch(fetchMe());
-    }
+    if (!user) dispatch(fetchMe());
   }, [user, dispatch]);
 
   useEffect(() => {
-    const excludedPaths = ["/login", "/signup", "/privacy", "/terms"];
-    if (!excludedPaths.includes(location.pathname)) {
-      localStorage.setItem(
-        LAST_ROUTE_KEY,
-        `${location.pathname}${location.search || ""}`,
-      );
+    // "//host" would send people to another site after they log in.
+    if (isWorthReturning(pathname) && !pathname.startsWith("//")) {
+      writeItem(LAST_ROUTE_KEY, `${pathname}${search || ""}`);
     }
-  }, [location.pathname, location.search]);
+  }, [pathname, search]);
 
   useEffect(() => {
-    mainRef.current?.focus();
-  }, [location.pathname]);
-
-  useEffect(() => {
-    const onAppError = (event) => {
-      setModalState({
-        open: true,
-        title: event.detail?.title || "Error",
-        message:
-          event.detail?.message || "Something went wrong. Please try again.",
-      });
-    };
-
-    window.addEventListener("app:error", onAppError);
-    return () => window.removeEventListener("app:error", onAppError);
-  }, []);
+    if (previousPath.current === pathname) return;
+    previousPath.current = pathname;
+    mainRef.current?.focus({ preventScroll: true });
+    if (navigationType !== "POP") window.scrollTo(0, 0);
+  }, [pathname, navigationType]);
 
   return (
-    <div className="App">
+    <div className="flex min-h-screen flex-col">
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
       <SeoManager />
-
-      <div id="main-content" ref={mainRef} role="main" tabIndex={-1}>
-        <Suspense
-          fallback={
-            <LoadingScreen
-              title="Loading Athena Nexus"
-              message="Streaming in the next screen so you can keep moving."
-            />
-          }
-        >
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
-            <Route path="/challenges" element={<Challenges />} />
-            <Route path="/milestones" element={<Milestones />} />
-            <Route path="/gallery" element={<Gallery />} />
-            <Route path="/gallery/:weekId" element={<Gallery />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/privacy" element={<PrivacyPolicy />} />
-            <Route path="/terms" element={<TermsOfService />} />
-
-            <Route
-              path="/dashboard"
-              element={
-                <PrivateRoute>
-                  <Dashboard />
-                </PrivateRoute>
-              }
-            />
-            <Route path="/submit" element={<Submit />} />
-            <Route
-              path="/settings"
-              element={
-                <PrivateRoute>
-                  <Settings />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/admin"
-              element={
-                <AdminRoute>
-                  <AdminPanel />
-                </AdminRoute>
-              }
-            />
-
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Suspense>
-      </div>
-
-      <FeedbackButton />
-      <MiniModal
-        open={modalState.open}
-        title={modalState.title}
-        message={modalState.message}
-        onClose={() => setModalState((prev) => ({ ...prev, open: false }))}
-      />
-      <WelcomeModal open={showWelcome} onClose={() => setShowWelcome(false)} />
-      <CookieConsent />
-      <Analytics />
+      <Navbar />
+      <main id="main-content" ref={mainRef} tabIndex={-1} className="min-h-[calc(100svh-4.25rem)] flex-1">
+        <ErrorBoundary resetKey={pathname}>
+          <Suspense fallback={<Loading className="min-h-[70vh]" />}>
+            <Routes>
+              {routes.map(({ path, Page, access }) => {
+                const Guard = guards[access];
+                return (
+                  <Route
+                    key={path}
+                    path={path}
+                    element={
+                      Guard ? (
+                        <Guard>
+                          <Page />
+                        </Guard>
+                      ) : (
+                        <Page />
+                      )
+                    }
+                  />
+                );
+              })}
+            </Routes>
+          </Suspense>
+        </ErrorBoundary>
+      </main>
+      {pathname !== "/admin" && <Footer />}
+      <AppNotices />
+      <FeedbackDialog />
+      <Analytics beforeSend={withoutQuery} />
     </div>
   );
 }
 
 function App() {
   return (
-    <Router>
+    <BrowserRouter>
       <AppContent />
-    </Router>
+    </BrowserRouter>
   );
 }
 

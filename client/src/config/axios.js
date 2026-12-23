@@ -54,6 +54,10 @@ const getApiErrorMessage = (error) => {
   return "Something went wrong. Please try again.";
 };
 
+// "No active week" is a normal answer between two weeks, not an error to show.
+const isExpectedMiss = (status, url) =>
+  status === 404 && Boolean(url?.endsWith("/api/weeks/active"));
+
 const emitAppError = (detail) => {
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent("app:error", { detail }));
@@ -135,9 +139,12 @@ api.interceptors.response.use(
     const normalizedMessage = getApiErrorMessage(error);
     const status = error.response?.status;
 
-    if (!status || status >= 500 || status === 404) {
+    if (
+      (!status || status >= 500 || status === 404) &&
+      !isExpectedMiss(status, originalRequest.url)
+    ) {
       emitAppError({
-        title: status ? `Request Error (${status})` : "Network Error",
+        title: status ? "That did not work" : "No connection",
         message: normalizedMessage,
       });
     }

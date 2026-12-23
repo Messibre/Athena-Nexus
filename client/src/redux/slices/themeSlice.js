@@ -1,10 +1,8 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { readItem } from "../../utils/storage";
 
-const getInitialTheme = () => {
-  const savedTheme = localStorage.getItem("theme");
-  if (savedTheme) return savedTheme;
-  return "dark";
-};
+const getInitialTheme = () =>
+  readItem("theme") === "light" ? "light" : "dark";
 
 const initialState = {
   theme: getInitialTheme(),

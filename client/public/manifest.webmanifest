@@ -1,0 +1,13 @@
+{
+  "name": "Athena Nexus",
+  "short_name": "Athena Nexus",
+  "description": "A student community where teams of three take a weekly coding challenge.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#232826",
+  "theme_color": "#232826",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

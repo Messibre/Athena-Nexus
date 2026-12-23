@@ -4,6 +4,7 @@
   "private": true,
   "proxy": "http://localhost:5000",
   "dependencies": {
+    "@fontsource-variable/lexend": "^5.3.1",
     "@reduxjs/toolkit": "^2.2.3",
     "@vercel/analytics": "^1.5.0",
     "axios": "^1.6.2",
@@ -17,7 +18,7 @@
   },
   "scripts": {
     "start": "react-scripts start",
-    "build": "react-scripts build",
+    "build": "react-scripts build && node scripts/prerender.mjs",
     "build:dev": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
@@ -60,6 +61,7 @@
     "@testing-library/user-event": "^14.6.6",
     "autoprefixer": "^10.4.27",
     "axios-mock-adapter": "^2.1.0",
+    "esbuild": "^0.28.2",
     "jest": "^27.5.1",
     "jsdom": "^29.1.1",
     "msw": "^2.15.0",

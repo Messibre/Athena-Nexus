@@ -1,192 +1,186 @@
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap");
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+/* Same width as Lexend, so the text does not jump when the font arrives. */
+@font-face {
+  font-family: "Lexend Fallback";
+  src: local("Arial"), local("Roboto"), local("Liberation Sans");
+  size-adjust: 111%;
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
 }
 
-*:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
+@layer base {
+  :root {
+    color-scheme: light;
+    --page: 252 253 251;
+    --raised: 243 244 242;
+    --ink: 54 54 54;
+    --strong: 28 28 28;
+    --muted: 94 94 93;
+    --line: 211 211 209;
+    --edge: 129 129 128;
+    --action: 54 54 54;
+    --on-action: 249 251 246;
+    --ok: 47 107 69;
+    --wait: 122 85 18;
+    --bad: 160 58 48;
+    --ember: 190 122 30;
+  }
+
+  .dark,
+  .night {
+    color-scheme: dark;
+    --page: 35 40 38;
+    --raised: 43 49 47;
+    --ink: 184 196 191;
+    --strong: 230 236 233;
+    --muted: 154 167 162;
+    --line: 79 87 84;
+    --edge: 128 141 136;
+    --action: 230 236 233;
+    --on-action: 35 40 38;
+    --ok: 143 201 163;
+    --wait: 220 185 107;
+    --bad: 235 156 146;
+    --ember: 233 184 114;
+  }
+
+  .night {
+    --page: 21 25 24;
+    --raised: 30 35 33;
+    --line: 62 70 67;
+  }
+
+  html {
+    scroll-padding: 5rem 0 calc(5rem + var(--notices, 0px));
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply min-h-screen bg-page font-sans text-base font-light text-ink antialiased;
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-strong;
+    text-wrap: balance;
+  }
+
+  strong,
+  b {
+    @apply font-normal text-strong;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-weight: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--strong));
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  #main-content:focus {
+    outline: none;
+  }
+
+  ::selection {
+    background: rgb(var(--strong));
+    color: rgb(var(--page));
+  }
 }
 
-.skip-link {
-  position: absolute;
-  left: 1rem;
-  top: 1rem;
-  z-index: 200;
-  transform: translateY(-200%);
-  border-radius: 9999px;
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  padding: 0.75rem 1rem;
-  font-size: 0.75rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.22em;
-}
+@layer components {
+  .link {
+    @apply text-strong underline decoration-edge decoration-1 transition-colors;
+    text-underline-offset: 0.28em;
+  }
 
-.skip-link:focus {
-  transform: translateY(0);
-}
+  .link:hover {
+    text-decoration-color: rgb(var(--strong));
+  }
 
-:root {
-  --bg-primary: #ffffff;
-  --bg-secondary: #fdfaff;
-  --bg-tertiary: #f5f0ff;
+  .shell {
+    @apply mx-auto w-full max-w-page px-5 sm:px-8;
+  }
 
-  --text-primary: #1a1a1a;
-  --text-secondary: #4a4a4a;
-  --text-tertiary: #6a6a6a;
+  .shell-wide {
+    @apply mx-auto w-full max-w-wide px-5 sm:px-8;
+  }
 
-  --border-color: #e0d5f5;
-  --border-light: #f0eaff;
+  .control {
+    @apply block w-full rounded border border-edge bg-page px-4 py-3 text-base font-light text-strong transition-colors placeholder:text-muted;
+  }
 
-  --shadow: rgba(124, 58, 237, 0.1);
-  --shadow-hover: rgba(124, 58, 237, 0.2);
+  .control:hover {
+    border-color: rgb(var(--strong));
+  }
 
-  --primary: #8b5cf6;
-  --primary-hover: #7c3aed;
-  --secondary: #d1d5db;
-  --secondary-hover: #9ca3af;
+  .control:focus-visible {
+    outline-offset: 1px;
+    border-radius: 5px;
+  }
 
-  --silver-bold: #e5e7eb;
-  --silver-deep: #4b5563;
+  .control[aria-invalid="true"] {
+    border-color: rgb(var(--bad));
+  }
 
-  --success: #10b981;
-  --danger: #ef4444;
-}
+  .control:disabled,
+  .control[readonly] {
+    @apply bg-raised text-muted;
+  }
 
-[data-theme="dark"] {
-  --bg-primary: #0a0514;
-  --bg-secondary: #120a21;
-  --bg-tertiary: #1a0f2e;
+  .skip-link {
+    @apply fixed left-3 top-3 z-[200] -translate-y-24 rounded bg-action px-4 py-3 text-on-action;
+  }
 
-  --text-primary: #f3f4f6;
-  --text-secondary: #d1d5db;
-  --text-tertiary: #9ca3af;
-
-  --border-color: #2e1a47;
-  --border-light: #3b225d;
-
-  --shadow: rgba(0, 0, 0, 0.4);
-  --shadow-hover: rgba(0, 0, 0, 0.6);
-
-  --primary: #a78bfa;
-  --primary-hover: #c4b5fd;
-  --secondary: #374151;
-  --secondary-hover: #4b5563;
-}
-
-body {
-  font-family: "Manrope", sans-serif;
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  font-size: 15.5px;
-  line-height: 1.55;
-  letter-spacing: 0.01em;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  transition:
-    background-color 0.4s ease,
-    color 0.4s ease;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body,
-#root {
-  min-height: 100%;
-  overflow-x: hidden;
-}
-
-h1,
-h2,
-h3 {
-  font-family: "Fraunces", serif;
-  color: var(--text-primary);
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-}
-
-p,
-li,
-label,
-small,
-input,
-textarea,
-select,
-button {
-  font-family: "Manrope", sans-serif;
-}
-
-p,
-li {
-  color: var(--text-secondary);
-}
-
-small,
-label {
-  color: var(--text-tertiary);
-}
-
-button,
-a,
-input,
-select,
-textarea {
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease,
-    border-color 0.2s ease,
-    transform 0.15s ease;
-}
-
-button,
-[role="button"],
-a[class*="btn"],
-.touch-target {
-  min-height: 44px;
-}
-
-button:active,
-a[class*="btn"]:active {
-  transform: scale(0.98);
+  .skip-link:focus {
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation: none !important;
-    transition: none !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 }
 
-@media (max-width: 768px) {
-  body {
-    font-size: 14.5px;
-    line-height: 1.5;
-  }
+/* Nearly 8,000 dots, drawn as one repeated background so it costs nothing.
+   158 x 50 on a wide screen, 79 x 100 on a narrow one. */
+.builder-field {
+  --dot: calc(100vw / 79);
+  width: 100%;
+  height: calc(var(--dot) * 100);
+  background-image: radial-gradient(
+    circle,
+    currentColor 26%,
+    transparent 30%
+  );
+  background-size: var(--dot) var(--dot);
+}
 
-  h1 {
-    font-size: 1.75rem;
-  }
-
-  h2 {
-    font-size: 1.35rem;
-  }
-
-  h3 {
-    font-size: 1.15rem;
+@media (min-width: 768px) {
+  .builder-field {
+    --dot: calc(100vw / 158);
+    height: calc(var(--dot) * 50);
   }
 }
