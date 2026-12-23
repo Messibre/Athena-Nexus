@@ -140,10 +140,10 @@ describe("getPublicSubmissions", () => {
 
     await funs.getPublicSubmissions(req, res);
 
-    expect(Submission.find).toHaveBeenCalledWith({
-      status: "approved",
-      week_id: "w123",
-    });
+    expect(Submission.find).toHaveBeenCalledWith(
+      { status: "approved", week_id: "w123" },
+      "-reviewerNotes",
+    );
     expect(query.populate).toHaveBeenCalledWith(
       "user_id",
       "username displayName",
@@ -161,7 +161,10 @@ describe("getPublicSubmissions", () => {
 
     await funs.getPublicSubmissions(req, res);
 
-    expect(Submission.find).toHaveBeenCalledWith({ status: "approved" });
+    expect(Submission.find).toHaveBeenCalledWith(
+      { status: "approved" },
+      "-reviewerNotes",
+    );
     expect(res.json).toHaveBeenCalledWith(submissions);
   });
 

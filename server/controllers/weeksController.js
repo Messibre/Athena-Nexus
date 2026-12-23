@@ -41,11 +41,11 @@ export const getWeekById = async (req, res) => {
 
 export const getWeekSubmissions = async (req, res) => {
   try {
-    const submissions = await Submission.find({
-      week_id: req.params.id,
-      status: "approved",
-    })
-      .populate("user_id", "username displayName members")
+    const submissions = await Submission.find(
+      { week_id: req.params.id, status: "approved" },
+      "-reviewerNotes",
+    )
+      .populate("user_id", "username displayName")
       .sort({ created_at: -1 });
 
     res.json(submissions);
@@ -76,10 +76,10 @@ export const getLeaderboard = async (req, res) => {
   try {
     const [weeklySubmissions, milestoneSubmissions] = await Promise.all([
       Submission.find({ status: "approved" })
-        .populate("user_id", "username displayName profileImageUrl members")
+        .populate("user_id", "username displayName profileImageUrl")
         .select("user_id"),
       MilestoneSubmission.find({ status: "approved" })
-        .populate("userId", "username displayName profileImageUrl members")
+        .populate("userId", "username displayName profileImageUrl")
         .select("userId"),
     ]);
 
@@ -94,7 +94,6 @@ export const getLeaderboard = async (req, res) => {
         username: userDoc.username || "",
         displayName: userDoc.displayName || userDoc.username || "Team",
         profileImageUrl: userDoc.profileImageUrl || "",
-        members: Array.isArray(userDoc.members) ? userDoc.members : [],
         projectCount: 0,
         weeklyProjects: 0,
         milestoneProjects: 0,

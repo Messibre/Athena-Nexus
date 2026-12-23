@@ -31,6 +31,10 @@
       "destination": "/client/athena.jpg"
     },
     {
+      "source": "/(.*\\.[a-zA-Z0-9]+)",
+      "destination": "/client/$1"
+    },
+    {
       "source": "/(.*)",
       "destination": "/client/index.html"
     }

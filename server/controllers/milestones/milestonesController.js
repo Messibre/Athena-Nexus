@@ -153,9 +153,10 @@ export const getMySubmissions = async (req, res) => {
 
 export const listPublicSubmissions = async (req, res) => {
   try {
-    const submissions = await MilestoneSubmission.find({
-      status: "approved",
-    })
+    const submissions = await MilestoneSubmission.find(
+      { status: "approved" },
+      "-reviewerNotes",
+    )
       .populate("userId", "username displayName")
       .populate("categoryId", "key name")
       .populate("levelId", "levelNumber title")

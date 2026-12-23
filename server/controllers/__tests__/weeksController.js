@@ -300,13 +300,13 @@ describe("getWeekSubmissions", () => {
 
     await funs.getWeekSubmissions(req, res);
 
-    expect(Submission.find).toHaveBeenCalledWith({
-      week_id: "8",
-      status: "approved",
-    });
+    expect(Submission.find).toHaveBeenCalledWith(
+      { week_id: "8", status: "approved" },
+      "-reviewerNotes",
+    );
     expect(query.populate).toHaveBeenCalledWith(
       "user_id",
-      "username displayName members",
+      "username displayName",
     );
     expect(query.sort).toHaveBeenCalledWith({ created_at: -1 });
     expect(res.json).toHaveBeenCalledWith(submissions);
@@ -353,10 +353,10 @@ describe("getWeekSubmissions", () => {
 
     await funs.getWeekSubmissions(req, res);
 
-    expect(Submission.find).toHaveBeenCalledWith({
-      week_id: undefined,
-      status: "approved",
-    });
+    expect(Submission.find).toHaveBeenCalledWith(
+      { week_id: undefined, status: "approved" },
+      "-reviewerNotes",
+    );
     expect(res.json).toHaveBeenCalledWith([]);
   });
 });
@@ -698,7 +698,6 @@ describe("getLeaderboard", () => {
         username: "",
         displayName: "Team",
         profileImageUrl: "",
-        members: [],
         projectCount: 1,
         points: 10,
       }),
@@ -725,25 +724,19 @@ describe("getLeaderboard", () => {
     ]);
   });
 
-  test("normalizes non-array members to empty array", async () => {
+  test("never includes the members list", async () => {
     const user = {
       _id: { toString: () => "u6" },
-      username: "badmembers",
-      displayName: "Bad Members",
-      profileImageUrl: "",
-      members: null,
+      username: "team6",
+      displayName: "Team 6",
+      members: [{ name: "Member", email: "member@private.test" }],
     };
     Submission.find.mockReturnValue(makeLeaderboardQuery([{ user_id: user }]));
     MilestoneSubmission.find.mockReturnValue(makeLeaderboardQuery([]));
 
     await funs.getLeaderboard(req, res);
 
-    expect(res.json).toHaveBeenCalledWith([
-      expect.objectContaining({
-        userId: "u6",
-        members: [],
-      }),
-    ]);
+    expect(res.json.mock.calls[0][0][0]).not.toHaveProperty("members");
   });
 
   test("handles _id as a plain string", async () => {
