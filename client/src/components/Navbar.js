@@ -34,13 +34,13 @@ const iconButton =
 const barLink = ({ isActive }) =>
   `inline-flex min-h-touch items-center px-2 text-base transition-colors hover:text-strong ${
     isActive
-      ? "text-strong underline decoration-1 underline-offset-8"
+      ? "text-strong underline decoration-accent decoration-2 underline-offset-8"
       : "text-ink"
   }`;
 
 const menuLink = ({ isActive }) =>
   `flex min-h-[3.25rem] items-center border-b border-line text-xl ${
-    isActive ? "text-strong underline decoration-1 underline-offset-8" : "text-ink"
+    isActive ? "text-strong underline decoration-accent decoration-2 underline-offset-8" : "text-ink"
   }`;
 
 const Navbar = () => {

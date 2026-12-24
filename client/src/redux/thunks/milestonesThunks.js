@@ -151,3 +151,17 @@ export const fetchMilestoneProgress = createAsyncThunk(
   },
 );
 
+// How far the team is in every topic. Only the dashboard shows it, so it stays there.
+export const fetchMilestoneOverview = createAsyncThunk(
+  "milestones/fetchOverview",
+  async (_, thunkApi) => {
+    try {
+      const response = await milestonesApi.getMilestoneOverview();
+      return response.data;
+    } catch (error) {
+      return thunkApi.rejectWithValue(
+        error.response?.data?.message || "Failed to fetch milestones",
+      );
+    }
+  },
+);

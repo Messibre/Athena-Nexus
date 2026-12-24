@@ -19,7 +19,7 @@ const AdminNav = ({ sections, current, waiting }) => (
               <span
                 className={
                   active
-                    ? "underline decoration-1 underline-offset-8"
+                    ? "underline decoration-accent decoration-2 underline-offset-8"
                     : undefined
                 }
               >

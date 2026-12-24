@@ -9,6 +9,7 @@ import {
   createSubmission,
   updateSubmission,
   getProgress,
+  getOverview,
 } from "../controllers/milestones/milestonesController.js";
 import { verifyToken } from "../middleware/auth.js";
 
@@ -24,6 +25,7 @@ router.get("/submissions/my", verifyToken, getMySubmissions);
 router.post("/submissions", verifyToken, createSubmission);
 router.put("/submissions/:id", verifyToken, updateSubmission);
 router.get("/progress", verifyToken, getProgress);
+router.get("/overview", verifyToken, getOverview);
 
 export default router;
 

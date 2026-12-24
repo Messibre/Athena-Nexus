@@ -19,6 +19,8 @@ export const updateMilestoneSubmission = (id, payload) =>
 
 export const getMilestoneProgress = (params) =>
   api.get("/api/milestones/progress", { params });
+export const getMilestoneOverview = () =>
+  api.get("/api/milestones/overview");
 
 export const adminCreateMilestoneCategory = (payload) =>
   api.post("/api/admin/milestones/categories", payload);

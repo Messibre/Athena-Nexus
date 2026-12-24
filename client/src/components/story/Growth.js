@@ -7,24 +7,14 @@ import {
   useScroll,
   useTransform,
 } from "framer-motion";
-import { useSelector } from "react-redux";
 import { members } from "../../content/story";
-import { selectTheme } from "../../redux/selectors/themeSelectors";
 import { inWaves, placeTeams } from "./dots";
 
 const DOT = 1.05;
 const [founders, ...others] = placeTeams(Math.ceil(members.now / 3));
 const waves = inWaves([founders, ...others]);
 
-const NIGHT_TEXT = "#e6ece9";
-const NIGHT_EMBER = "#e9b872";
-const morningText = { light: "#1c1c1c", dark: "#e6ece9" };
-const morningEmber = { light: "#be7a1e", dark: "#e9b872" };
-
-// Both numbers are hidden while the sky is half bright and no text reads well on
-// it. FLIP is the point where dark text reads better than light text on the changing sky.
 const SUNRISE = [0.35, 0.7];
-const FLIP = [0.515, 0.535];
 
 const circles = (team) =>
   team.map(({ x, y }) => <circle key={`${x}-${y}`} cx={x} cy={y} r={DOT} />);
@@ -86,23 +76,14 @@ const Wave = ({ progress, index, teams }) => {
 };
 
 const MovingGrowth = () => {
-  const theme = useSelector(selectTheme) === "light" ? "light" : "dark";
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end end"],
   });
   const morning = useTransform(scrollYProgress, SUNRISE, [0, 1]);
-  const color = useTransform(scrollYProgress, FLIP, [
-    NIGHT_TEXT,
-    morningText[theme],
-  ]);
-  const ember = useTransform(scrollYProgress, FLIP, [
-    NIGHT_EMBER,
-    morningEmber[theme],
-  ]);
   const firstOpacity = useTransform(scrollYProgress, [0.36, 0.44], [1, 0]);
-  const nowOpacity = useTransform(scrollYProgress, [0.56, 0.64], [0, 1]);
+  const nowOpacity = useTransform(scrollYProgress, [0.46, 0.54], [0, 1]);
 
   return (
     <LazyMotion features={domAnimation} strict>
@@ -113,9 +94,8 @@ const MovingGrowth = () => {
             className="absolute inset-0 bg-page"
             style={{ opacity: morning, willChange: "opacity" }}
           />
-          <m.div
-            className={`relative h-full content-center py-6 ${layout}`}
-            style={{ color }}
+          <div
+            className={`relative h-full content-center py-6 text-strong ${layout}`}
           >
             <div className="grid">
               <m.div className="[grid-area:1/1]" style={{ opacity: firstOpacity }}>
@@ -136,9 +116,11 @@ const MovingGrowth = () => {
                   />
                 ))}
               </g>
-              <m.g style={{ fill: ember }}>{circles(founders)}</m.g>
+              <g className="text-ember" fill="currentColor">
+                {circles(founders)}
+              </g>
             </svg>
-          </m.div>
+          </div>
         </div>
       </section>
     </LazyMotion>

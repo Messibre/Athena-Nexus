@@ -40,6 +40,8 @@ await jest.unstable_mockModule(
       res.json({ message: "updateSubmission called", id: req.params.id }),
     getProgress: (req, res) =>
       res.json({ message: "getProgress called", userId: req.user._id }),
+    getOverview: (req, res) =>
+      res.json({ message: "getOverview called", userId: req.user._id }),
   }),
 );
 
@@ -141,5 +143,15 @@ describe("Milestones Router", () => {
     expect(withAuth.status).toBe(200);
     expect(withAuth.body.message).toBe("getProgress called");
     expect(withAuth.body.userId).toBe("user123");
+  });
+
+  test("GET /overview requires token", async () => {
+    const noAuth = await request(app).get("/api/milestones/overview");
+    expect(noAuth.status).toBe(401);
+
+    const withAuth = await request(app)
+      .get("/api/milestones/overview")
+      .set("Authorization", "Bearer valid-token");
+    expect(withAuth.body.message).toBe("getOverview called");
   });
 });

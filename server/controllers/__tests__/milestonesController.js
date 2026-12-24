@@ -88,6 +88,7 @@ const createQueryChain = (result) => {
     sort: jest.fn().mockReturnThis(),
     select: jest.fn().mockReturnThis(),
     populate: jest.fn().mockReturnThis(),
+    lean: jest.fn().mockReturnThis(),
     then,
   };
   return chain;
@@ -850,5 +851,69 @@ describe("getProgress", () => {
       message: "Failed to fetch progress",
       error: undefined,
     });
+  });
+});
+
+describe("getOverview", () => {
+  const answer = async ({ challenges, submissions }) => {
+    MilestoneCategory.find.mockReturnValue(
+      createQueryChain([
+        { _id: "c1", name: "React" },
+        { _id: "c2", name: "Empty topic" },
+      ]),
+    );
+    MilestoneLevel.find.mockReturnValue(
+      createQueryChain([
+        { _id: "l1", categoryId: "c1", levelNumber: 1 },
+        { _id: "l2", categoryId: "c1", levelNumber: 2 },
+      ]),
+    );
+    MilestoneChallenge.find.mockReturnValue(createQueryChain(challenges));
+    MilestoneSubmission.find.mockReturnValue(createQueryChain(submissions));
+    const res = { json: jest.fn(), status: jest.fn().mockReturnThis() };
+    await controller.getOverview({ user: { _id: "u1" } }, res);
+    return res.json.mock.calls[0][0];
+  };
+  const challenges = [
+    { _id: "a", title: "A", levelId: "l1" },
+    { _id: "b", title: "B", levelId: "l1" },
+    { _id: "c", title: "C", levelId: "l2" },
+    { _id: "d", title: "D", levelId: "l2" },
+  ];
+
+  test("counts only this team and goes on in the level it used last", async () => {
+    const overview = await answer({
+      challenges,
+      submissions: [
+        { challengeId: "c", status: "rejected" },
+        { challengeId: "removed", status: "approved" },
+        { challengeId: "a", status: "approved" },
+      ],
+    });
+
+    expect(MilestoneSubmission.find).toHaveBeenCalledWith({ userId: "u1" });
+    expect(overview).toHaveLength(1);
+    expect(overview[0]).toMatchObject({
+      name: "React",
+      total: 4,
+      sent: 2,
+      approved: 1,
+      rejected: 1,
+      next: { challengeId: "d", levelNumber: 2 },
+    });
+  });
+
+  test("starts at the first challenge and ends with nothing next", async () => {
+    const [fresh] = await answer({ challenges, submissions: [] });
+    expect(fresh).toMatchObject({ sent: 0, next: { challengeId: "a" } });
+
+    const [done] = await answer({
+      challenges,
+      submissions: challenges.map(({ _id }) => ({
+        challengeId: _id,
+        status: "pending",
+      })),
+    });
+    expect(done).toMatchObject({ sent: 4, approved: 0, next: null });
   });
 });

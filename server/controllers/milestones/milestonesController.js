@@ -321,3 +321,67 @@ export const getProgress = async (req, res) => {
     handleError(res, error, "Failed to fetch progress");
   }
 };
+
+// How far the team is in every topic, in one answer. It only reads.
+export const getOverview = async (req, res) => {
+  try {
+    const [categories, levels, challenges, submissions] = await Promise.all([
+      MilestoneCategory.find({ isActive: true }).sort({ order: 1 }).lean(),
+      MilestoneLevel.find({ isActive: true }).sort({ levelNumber: 1 }).lean(),
+      MilestoneChallenge.find({ isActive: true })
+        .select("title levelId")
+        .sort({ createdAt: 1 })
+        .lean(),
+      MilestoneSubmission.find({ userId: req.user._id })
+        .select("challengeId status")
+        .sort({ createdAt: -1 })
+        .lean(),
+    ]);
+    const statusOf = new Map(
+      submissions.map(({ challengeId, status }) => [String(challengeId), status]),
+    );
+
+    const overview = categories.map((category) => {
+      const steps = levels
+        .filter((level) => String(level.categoryId) === String(category._id))
+        .flatMap((level) =>
+          challenges
+            .filter(({ levelId }) => String(levelId) === String(level._id))
+            .map((challenge) => ({
+              levelId: level._id,
+              levelNumber: level.levelNumber,
+              challengeId: challenge._id,
+              title: challenge.title,
+              status: statusOf.get(String(challenge._id)),
+            })),
+        );
+      const count = (status) =>
+        steps.filter((step) => step.status === status).length;
+
+      // Teams may start at any level, so the level they used last comes first.
+      const lastLevel = submissions
+        .map(({ challengeId }) =>
+          steps.find((step) => String(step.challengeId) === String(challengeId)),
+        )
+        .find(Boolean)?.levelId;
+      const open = steps.filter((step) => !step.status);
+      const next =
+        open.find(({ levelId }) => String(levelId) === String(lastLevel)) ||
+        open[0];
+
+      return {
+        categoryId: category._id,
+        name: category.name,
+        total: steps.length,
+        sent: steps.length - open.length,
+        approved: count("approved"),
+        rejected: count("rejected"),
+        next: next || null,
+      };
+    });
+
+    res.json(overview.filter(({ total }) => total > 0));
+  } catch (error) {
+    handleError(res, error, "Failed to fetch overview");
+  }
+};

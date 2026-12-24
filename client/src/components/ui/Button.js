@@ -6,9 +6,9 @@ const base =
 
 const variants = {
   primary:
-    "border-action bg-action px-5 text-on-action enabled:hover:bg-page enabled:hover:text-strong [&:is(a)]:hover:bg-page [&:is(a)]:hover:text-strong",
+    "border-action bg-action px-5 text-on-action enabled:hover:border-action-hover enabled:hover:bg-action-hover [&:is(a)]:hover:border-action-hover [&:is(a)]:hover:bg-action-hover",
   secondary:
-    "border-edge bg-transparent px-5 text-strong enabled:hover:border-strong [&:is(a)]:hover:border-strong",
+    "border-edge bg-transparent px-5 text-strong enabled:hover:border-accent [&:is(a)]:hover:border-accent",
   quiet:
     "border-transparent bg-transparent px-3 text-strong enabled:hover:bg-raised [&:is(a)]:hover:bg-raised",
   danger:

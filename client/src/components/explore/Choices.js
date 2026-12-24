@@ -15,7 +15,7 @@ const Choices = ({ label, options, value, onChange, className = "" }) => (
         onClick={() => onChange(option.value)}
         className={`min-h-touch min-w-0 text-left text-xl transition-colors hover:text-strong ${
           option.value === value
-            ? "text-strong underline decoration-1 underline-offset-8"
+            ? "text-strong underline decoration-accent decoration-2 underline-offset-8"
             : "text-muted"
         }`}
       >

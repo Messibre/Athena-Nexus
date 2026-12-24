@@ -1,5 +1,5 @@
 import React, { forwardRef } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { contacts } from "../../content/site";
 import { Button, Loading, Notice, StatusTag } from "../ui";
 import MilestoneForm from "./MilestoneForm";
@@ -118,11 +118,69 @@ const TextList = ({ title, items, className, children }) =>
     </div>
   );
 
+// Says where this challenge is: topic, level and place in the level.
+const Position = ({ category, levels, level, steps, step }) => {
+  const number = steps.indexOf(step) + 1;
+  return (
+    <div className="mb-6">
+      <p>
+        <span className="font-normal text-accent">
+          {category.name}, level {level.levelNumber}
+        </span>
+        {level.title && `: ${level.title}`}
+        {levels.length > 1 && (
+          <span className="text-muted"> ({levels.length} levels in all)</span>
+        )}
+      </p>
+      <div aria-hidden="true" className="mt-3 flex gap-1">
+        {steps.map(({ challenge }) => (
+          <span
+            key={challenge._id}
+            className={`h-1.5 min-w-0 flex-1 rounded-full ${challenge === step.challenge ? "bg-accent" : "bg-line"}`}
+          />
+        ))}
+      </div>
+      <p className="mt-2 text-sm">
+        Challenge {number} of {steps.length}
+      </p>
+    </div>
+  );
+};
+
+const Neighbours = ({ steps, step, onOpen }) => {
+  const index = steps.indexOf(step);
+  const before = steps[index - 1]?.challenge;
+  const after = steps[index + 1]?.challenge;
+  if (!before && !after) return null;
+
+  return (
+    <nav
+      aria-label="Challenges in this level"
+      className="flex flex-wrap justify-between gap-3 border-t border-line pt-6"
+    >
+      {before && (
+        <Button variant="quiet" onClick={() => onOpen(before._id)} className="-ml-3 text-left">
+          <ArrowLeft size={18} strokeWidth={1.5} aria-hidden="true" className="shrink-0" />
+          <span className="sr-only">Previous challenge: </span>
+          {before.title || "Previous"}
+        </Button>
+      )}
+      {after && (
+        <Button variant="quiet" onClick={() => onOpen(after._id)} className="-mr-3 ml-auto text-left">
+          <span className="sr-only">Next challenge: </span>
+          {after.title || "Next"}
+          <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" className="shrink-0" />
+        </Button>
+      )}
+    </nav>
+  );
+};
+
 const MilestoneDetail = forwardRef(function MilestoneDetail(
   { milestones, onOpen, onBack },
   headingRef,
 ) {
-  const { account, mine, category, level, steps, step } = milestones;
+  const { account, mine, steps, step } = milestones;
   const { challenge } = step;
 
   return (
@@ -136,6 +194,7 @@ const MilestoneDetail = forwardRef(function MilestoneDetail(
           <ArrowLeft size={18} strokeWidth={1.5} aria-hidden="true" />
           All challenges
         </Button>
+        <Position {...milestones} />
         <h2
           ref={headingRef}
           tabIndex={-1}
@@ -143,10 +202,6 @@ const MilestoneDetail = forwardRef(function MilestoneDetail(
         >
           {challenge.title || "No title yet"}
         </h2>
-        <p className="mt-2">
-          {category.name}, level {level.levelNumber}. Challenge{" "}
-          {steps.indexOf(step) + 1} of {steps.length}.
-        </p>
       </div>
       <p className="whitespace-pre-line text-lg">
         {challenge.description ||
@@ -177,6 +232,7 @@ const MilestoneDetail = forwardRef(function MilestoneDetail(
           onOpen={onOpen}
         />
       </section>
+      <Neighbours steps={steps} step={step} onOpen={onOpen} />
     </article>
   );
 });
