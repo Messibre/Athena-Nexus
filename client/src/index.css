@@ -22,16 +22,24 @@
     --muted: 94 94 93;
     --line: 211 211 209;
     --edge: 129 129 128;
-    --action: 54 54 54;
-    --on-action: 249 251 246;
+    --action: 124 58 237;
+    --action-hover: 109 40 217;
+    --on-action: 255 255 255;
+    --accent: 124 58 237;
     --ok: 47 107 69;
     --wait: 122 85 18;
     --bad: 160 58 48;
     --ember: 190 122 30;
   }
 
-  .dark,
+  /* The night part of the landing page. In light mode it is an early evening. */
   .night {
+    --page: 236 234 245;
+    --raised: 228 225 240;
+    --ember: 172 104 18;
+  }
+
+  .dark {
     color-scheme: dark;
     --page: 35 40 38;
     --raised: 43 49 47;
@@ -40,18 +48,21 @@
     --muted: 154 167 162;
     --line: 79 87 84;
     --edge: 128 141 136;
-    --action: 230 236 233;
-    --on-action: 35 40 38;
+    --action: 131 82 240;
+    --action-hover: 124 58 237;
+    --on-action: 255 255 255;
+    --accent: 167 139 250;
     --ok: 143 201 163;
     --wait: 220 185 107;
     --bad: 235 156 146;
     --ember: 233 184 114;
   }
 
-  .night {
+  .dark .night {
     --page: 21 25 24;
     --raised: 30 35 33;
     --line: 62 70 67;
+    --ember: 233 184 114;
   }
 
   html {
