@@ -1,25 +1,12 @@
 import React, { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "../ui";
-import ProjectRow from "./ProjectRow";
+import ProjectCard from "./ProjectCard";
 
 const PAGE = 12;
 
-const groupUp = (projects) =>
-  projects.reduce((groups, project) => {
-    const last = groups[groups.length - 1];
-    if (last?.id === project.groupId) last.projects.push(project);
-    else {
-      groups.push({
-        id: project.groupId,
-        title: project.groupTitle,
-        note: project.groupNote,
-        projects: [project],
-      });
-    }
-    return groups;
-  }, []);
-
+// Most weeks have only a few projects, so they share one grid. Each project says
+// which challenge it belongs to.
 const ProjectList = ({ projects }) => {
   const [limit, setLimit] = useState(PAGE);
   const listRef = useRef(null);
@@ -27,28 +14,16 @@ const ProjectList = ({ projects }) => {
 
   const showMore = () => {
     flushSync(() => setLimit(limit + PAGE));
-    listRef.current.querySelectorAll("h3")[limit]?.focus();
+    listRef.current.querySelectorAll("h2")[limit]?.focus();
   };
 
   return (
-    <div ref={listRef} className="space-y-20">
-      {groupUp(projects.slice(0, limit)).map((group) => (
-        <section key={group.id}>
-          <h2 className="mb-6 text-3xl font-extralight">
-            {group.title || group.note}
-            {group.title && (
-              <span className="mt-1 block text-lg font-light text-ink">
-                {group.note}
-              </span>
-            )}
-          </h2>
-          <ul className="border-b border-line">
-            {group.projects.map((project) => (
-              <ProjectRow key={project.id} project={project} />
-            ))}
-          </ul>
-        </section>
-      ))}
+    <div ref={listRef} className="space-y-10">
+      <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        {projects.slice(0, limit).map((project) => (
+          <ProjectCard key={project.id} project={project} />
+        ))}
+      </ul>
       {more > 0 && (
         <Button variant="secondary" onClick={showMore}>
           Show {more} more

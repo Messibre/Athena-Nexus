@@ -7,6 +7,10 @@ const when = ({ deadlineDate }) =>
     ? `Closed ${formatDate(deadlineDate)}`
     : timeLeft(deadlineDate);
 
+// The open week has a bar at its side, like the open challenge in the milestones.
+const row = (shown) =>
+  `border-l-[3px] pl-4 pr-3 ${shown ? "border-accent bg-raised" : "border-transparent"}`;
+
 const WeekList = ({ weeks, shownId, submissionFor, onShow }) => (
   <section
     aria-labelledby="all-weeks"
@@ -25,12 +29,10 @@ const WeekList = ({ weeks, shownId, submissionFor, onShow }) => (
               type="button"
               onClick={() => onShow(week._id)}
               aria-current={shown || undefined}
-              className="grid w-full gap-x-6 gap-y-1 py-4 text-left transition-colors hover:text-strong sm:grid-cols-[5rem_minmax(0,1fr)_auto] sm:items-baseline"
+              className={`grid w-full gap-x-6 gap-y-1 py-4 text-left transition-colors hover:text-strong sm:grid-cols-[5rem_minmax(0,1fr)_auto] sm:items-baseline ${row(shown)}`}
             >
               <span>Week {week.week_number}</span>
-              <span
-                className={`min-w-0 text-lg text-strong ${shown ? "underline decoration-1 underline-offset-8" : ""}`}
-              >
+              <span className="min-w-0 text-lg text-strong">
                 {week.title || "No title yet"}
               </span>
               {submission ? (

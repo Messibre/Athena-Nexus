@@ -25,9 +25,10 @@ const firstWeek = (weeks) =>
   weeks[0];
 
 // Without a title, the heading already says the week number.
-const weekLine = ({ week_number, title, isActive }) => {
-  if (!title) return isActive ? "This week's challenge" : "";
-  return `Week ${week_number}${isActive ? ", this week's challenge" : ""}`;
+const weekLine = ({ week_number, title, isActive, deadlineDate }) => {
+  const isNow = isActive && !isPast(deadlineDate);
+  if (!title) return isNow ? "This week's challenge" : "";
+  return `Week ${week_number}${isNow ? ", this week's challenge" : ""}`;
 };
 
 const Challenges = () => {

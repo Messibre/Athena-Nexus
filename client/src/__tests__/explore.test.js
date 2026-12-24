@@ -158,6 +158,14 @@ describe("challenges", () => {
     expect(main().queryByText(/invalid/i)).toBeNull();
   });
 
+  test("an active week that is over is not called this week's challenge", async () => {
+    openApp("/challenges", {
+      replies: { "/api/weeks": [{ ...active, deadlineDate: inDays(-90) }] },
+    });
+    await pageTitle("Reading list");
+    expect(main().queryByText(/this week's challenge/)).toBeNull();
+  });
+
   test("a closed week says so and links to its projects", async () => {
     openApp("/challenges", { user: ada });
     await userEvent.click(await button(/week 1/i));
@@ -357,9 +365,24 @@ describe("milestones", () => {
     expect(main().queryByLabelText("GitHub repo")).toBeNull();
   });
 
+  test("says where you are and leads to the next challenge", async () => {
+    localStorage.setItem(
+      "athena-milestones-resume:guest",
+      JSON.stringify({ ...place, challengeId: "ch1" }),
+    );
+    openApp("/milestones");
+
+    expect(await main().findByText("Frontend, level 1")).toBeInTheDocument();
+    expect(main().getByText("Challenge 1 of 3")).toBeInTheDocument();
+    await userEvent.click(await button("Next challenge: Build a table"));
+
+    expect(await main().findByText("Challenge 2 of 3")).toBeInTheDocument();
+    expect(await button(/^2 build a table/i)).toHaveAttribute("aria-current");
+  });
+
   test("a later challenge says which one comes first", async () => {
     openApp("/milestones", { user: ada });
-    await userEvent.click(await button(/^build a menu/i));
+    await userEvent.click(await button(/^3 build a menu/i));
 
     expect(await button("Go to Build a form")).toBeInTheDocument();
     expect(main().queryByLabelText("GitHub repo")).toBeNull();
@@ -372,7 +395,7 @@ describe("milestones", () => {
         "/api/milestones/submissions/my": [work("ch2", "pending")],
       },
     });
-    await userEvent.click(await button(/^build a table/i));
+    await userEvent.click(await button(/^2 build a table/i));
 
     expect(await repo()).toHaveValue("https://github.com/ada/one");
   });
@@ -402,7 +425,7 @@ describe("milestones", () => {
   test("the phone back button goes from a challenge to the list", async () => {
     window.innerWidth = 360;
     openApp("/milestones");
-    await userEvent.click(await button("Build a table"));
+    await userEvent.click(await button(/^\d build a table/i));
 
     expect(pressPhoneBack()).toBe(true);
     expect(pressPhoneBack()).toBe(false);
@@ -474,7 +497,7 @@ describe("gallery", () => {
     });
     await userEvent.click(await button("Show 12 more"));
 
-    expect(main().getAllByRole("heading", { level: 3 })).toHaveLength(24);
+    expect(main().getAllByRole("heading", { level: 2 })).toHaveLength(24);
     expect(main().getByRole("heading", { name: "Team t12" })).toHaveFocus();
   });
 
