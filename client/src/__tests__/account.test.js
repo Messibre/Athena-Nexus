@@ -68,6 +68,7 @@ const open = (path, { user = ada, projects = [], weeks = [active, closed], setup
   window.history.pushState({}, "", path);
   mock = new MockAdapter(api, { onNoMatch: "throwException" });
   mock.onGet("/api/auth/me").reply(user ? 200 : 401, { user });
+  mock.onGet("/api/milestones/overview").reply(200, []);
   setup?.(mock);
   mock.onGet("/api/weeks").reply(200, weeks);
   const week = weeks.find((item) => item.isActive);
@@ -200,6 +201,39 @@ describe("dashboard", () => {
     expect(screen.queryByRole("heading", { name: /new here/i })).toBeNull();
     const earlier = screen.getByRole("region", { name: /earlier projects/i });
     expect(within(earlier).getAllByRole("listitem")).toHaveLength(1);
+  });
+
+  test("shows how far the team is in the milestones and continues there", async () => {
+    const next = { levelId: "l2", levelNumber: 2, challengeId: "ch9", title: "Tic tac toe" };
+    open("/dashboard", {
+      setup: (api) =>
+        api.onGet("/api/milestones/overview").reply(200, [
+          { categoryId: "c1", name: "React", total: 8, sent: 3, approved: 2, rejected: 1, next },
+          { categoryId: "c2", name: "Node.js", total: 5, sent: 0, approved: 0, rejected: 0, next },
+        ]),
+    });
+
+    const region = await screen.findByRole("region", { name: "Your milestones" });
+    await waitFor(() => expect(region).toHaveTextContent("3 of 8 sent, 2 approved, 1 not approved"));
+    expect(region).toHaveTextContent("Next is level 2, Tic tac toe");
+    expect(region).toHaveTextContent("Not started yet: Node.js");
+
+    const link = within(region).getByRole("link", { name: "Continue with React" });
+    link.addEventListener("click", (event) => event.preventDefault());
+    await userEvent.click(link);
+    expect(JSON.parse(localStorage.getItem(`athena-milestones-resume:${ada._id || ada.id}`))).toEqual({
+      categoryId: "c1",
+      levelId: "l2",
+      challengeId: "ch9",
+    });
+  });
+
+  test("the dashboard still works when the milestones do not load", async () => {
+    open("/dashboard", {
+      setup: (api) => api.onGet("/api/milestones/overview").reply(500),
+    });
+    expect(await screen.findByText(/could not load your milestones/i)).toBeInTheDocument();
+    expect(await nextStep()).toBeInTheDocument();
   });
 
   test("a note on an approved project is shown too", async () => {

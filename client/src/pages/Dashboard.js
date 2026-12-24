@@ -2,6 +2,7 @@ import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import WelcomeGuide from "../components/WelcomeGuide";
 import EarlierProjects from "../components/account/EarlierProjects";
+import MilestoneProgress from "../components/account/MilestoneProgress";
 import Ranking from "../components/account/Ranking";
 import ThisWeek from "../components/account/ThisWeek";
 import { weekIdOf } from "../components/account/projects";
@@ -78,6 +79,7 @@ const Dashboard = () => {
           <WelcomeGuide />
         </div>
       )}
+      <MilestoneProgress userId={user?._id || user?.id} />
       {earlier.length > 0 && <EarlierProjects projects={earlier} />}
       <Ranking username={user?.username} />
     </div>
