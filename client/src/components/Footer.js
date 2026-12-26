@@ -18,8 +18,8 @@ const itemClass =
 
 const Footer = () => (
   <footer className="border-t border-line bg-page">
-    <div className="shell grid gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:gap-16">
-      <div className="max-w-sm">
+    <div className="shell grid gap-8 py-10 lg:grid-cols-[auto_auto] lg:justify-between lg:gap-x-16 xl:grid-cols-[minmax(0,1fr)_auto_auto]">
+      <div className="max-w-sm lg:col-span-2 lg:max-w-none xl:col-span-1 xl:max-w-sm">
         <Link to="/" className="inline-flex items-center gap-3">
           <img
             src="/logo-96.png"
