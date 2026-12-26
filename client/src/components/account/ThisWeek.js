@@ -59,7 +59,7 @@ const ThisWeek = ({ week, project, projectsFailed }) => {
           )}
         </p>
         {week.description && (
-          <p className="mt-6 line-clamp-4 whitespace-pre-line">
+          <p className="mt-6 line-clamp-4">
             {week.description}
           </p>
         )}

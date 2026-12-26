@@ -46,7 +46,7 @@ const CategoryForm = ({ category, onSaved, onClose }) => {
       .unwrap()
       .catch((reason) => {
         throw /key already exists/i.test(reason)
-          ? "There is already a topic with this name."
+          ? "Another topic has almost the same name. Choose a different one."
           : reason;
       });
     onSaved(record, `${payload.name} is saved.`);
@@ -79,7 +79,7 @@ const CategoryForm = ({ category, onSaved, onClose }) => {
             type="number"
             label="Place in the list"
             hint="Lower numbers come first."
-            className="max-w-[12rem]"
+            className="max-w-[16rem]"
             optional
           />
           <CheckField
