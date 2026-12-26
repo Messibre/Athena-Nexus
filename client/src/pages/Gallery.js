@@ -13,10 +13,11 @@ import {
   fromWeekly,
   inGroupOrder,
   matches,
-  weekLabel,
 } from "../components/explore/projects";
 import useRequest from "../components/explore/useRequest";
 import { Button, PageHeader } from "../components/ui";
+import useUrlState from "../utils/useUrlState";
+import { weekName } from "../utils/weeks";
 import { selectPublicMilestoneSubmissions } from "../redux/selectors/milestonesSelectors";
 import { selectPublicSubmissions } from "../redux/selectors/submissionsSelectors";
 import { selectWeekById } from "../redux/selectors/weeksSelectors";
@@ -25,7 +26,7 @@ import { fetchPublicSubmissions } from "../redux/thunks/submissionsThunks";
 import { fetchWeekById } from "../redux/thunks/weeksThunks";
 
 const views = [
-  { value: "weekly", label: "Weekly projects" },
+  { value: "weekly", label: "Weekly challenges" },
   { value: "milestones", label: "Milestones" },
 ];
 
@@ -42,12 +43,15 @@ const weeksIn = (submissions) => {
 
 const Gallery = () => {
   const { weekId } = useParams();
-  const [view, setView] = useState("weekly");
-  const [milestonesOpened, setMilestonesOpened] = useState(false);
-  const [filters, setFilters] = useState({
+  const [filters, setFilters] = useUrlState({
     ...noFilters,
+    view: "weekly",
     week: weekId || "all",
   });
+  const { view } = filters;
+  const [milestonesOpened, setMilestonesOpened] = useState(
+    view === "milestones",
+  );
   const summaryRef = useRef(null);
   const isWeekly = view === "weekly";
 
@@ -89,31 +93,34 @@ const Gallery = () => {
   );
   const weekOptions = listedWeeks.map((week) => ({
     value: week._id,
-    label: weekLabel(week),
+    label: weekName(week),
   }));
   if (weekId && !weekOptions.some(({ value }) => value === weekId)) {
     weekOptions.unshift({
       value: weekId,
-      label: linkedWeek ? weekLabel(linkedWeek) : "The week you opened",
+      label: linkedWeek ? weekName(linkedWeek) : "This week",
     });
   }
 
+  const shownWeekId = useRef(weekId);
   useEffect(() => {
+    if (shownWeekId.current === weekId) return;
+    shownWeekId.current = weekId;
     setFilters((current) => ({ ...current, week: weekId || "all" }));
   }, [weekId]);
 
   const changeView = (nextView) => {
-    setView(nextView);
     if (nextView === "milestones") setMilestonesOpened(true);
     setFilters(({ search }) => ({
       ...noFilters,
+      view: nextView,
       search,
       week: (nextView === "weekly" && weekId) || "all",
     }));
   };
 
   const showAll = () => {
-    setFilters(noFilters);
+    setFilters({ ...noFilters, view });
     summaryRef.current?.focus();
   };
 
@@ -125,17 +132,15 @@ const Gallery = () => {
   };
 
   return (
-    <div className="shell-wide pb-20">
+    <div className="shell pb-20">
       <PageHeader
         title="Gallery"
         actions={
           <Button to="/submit" className="whitespace-nowrap">
-            Submit your project
+            Submit project
           </Button>
         }
-      >
-        Projects our teams built. We review each one before it appears here.
-      </PageHeader>
+      />
 
       <Choices
         label="Kind of project"
@@ -154,10 +159,10 @@ const Gallery = () => {
         onClear={shown.length && isFiltering(filters) ? showAll : undefined}
       />
 
-      <div className="mt-12">
+      <div className="mt-3">
         {shown.length > 0 ? (
           <ProjectList
-            key={`${view} ${Object.values(filters).join(" ")}`}
+            key={Object.values(filters).join(" ")}
             projects={shown}
           />
         ) : (

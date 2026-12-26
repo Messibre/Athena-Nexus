@@ -15,16 +15,16 @@ import {
   projectDraftKey,
   saveProjectDraft,
 } from "./projectDraft";
-import ReviewNote from "./ReviewNote";
-import { weekName } from "./projects";
+import ReviewNote from "../ReviewNote";
 import { alreadySent, submitMessage } from "./submitErrors";
+import { weekName } from "../../utils/weeks";
 
 const MAX_DESCRIPTION = 300;
 const GITHUB_REPO = /^https:\/\/github\.com\/[\w-.]+\/[\w-.]+$/;
 const kinds = [
   { tag: "web", label: "Web" },
   { tag: "mobile", label: "Mobile" },
-  { tag: "uiux", label: "UI and UX design" },
+  { tag: "uiux", label: "UI/UX" },
 ];
 
 // People copy the address with a "/" at the end. The server does not need it.
@@ -139,16 +139,13 @@ const ProjectForm = ({ userId, week, project, onSent }) => {
       ref={formRef}
       onSubmit={handleSubmit}
       noValidate
-      className="max-w-text space-y-8 [&_.control]:scroll-mt-32"
+      className="max-w-text space-y-5 [&_.control]:scroll-mt-32"
     >
       {project?.status === "rejected" && (
         <ReviewNote note={project.reviewerNotes} />
       )}
       {project?.status === "approved" && (
-        <Notice>
-          This project is approved and in the gallery. What you change here
-          shows there at once, without a new review.
-        </Notice>
+        <Notice>Your changes appear in the gallery at once.</Notice>
       )}
       {draft && (
         <Notice
@@ -159,12 +156,13 @@ const ProjectForm = ({ userId, week, project, onSent }) => {
               onClick={() => setAskDiscard(true)}
               disabled={busy}
             >
-              {project ? "Use the sent version instead" : "Clear it"}
+              {project ? "Use the submitted version" : "Clear the text"}
             </Button>
           }
         >
-          This text is from {formatDateTime(draft.savedAt) || "an earlier visit"}
-          . It is not sent yet.
+          This text is from{" "}
+          {formatDateTime(draft.savedAt) || "an earlier visit"}. It is not
+          submitted yet.
           {changedSinceDraft &&
             " Someone in your team changed the project after that."}
         </Notice>
@@ -172,12 +170,12 @@ const ProjectForm = ({ userId, week, project, onSent }) => {
       <ConfirmDialog
         open={askDiscard}
         title="Clear your text?"
-        confirmLabel="Clear it"
+        confirmLabel="Clear the text"
         onConfirm={discardDraft}
         onClose={() => setAskDiscard(false)}
       >
         {project
-          ? "What you typed goes away and you see the version you sent before."
+          ? "What you typed goes away and you see the version you submitted."
           : `What you typed for ${weekName(week)} goes away.`}{" "}
         You can't bring it back.
       </ConfirmDialog>
@@ -187,18 +185,17 @@ const ProjectForm = ({ userId, week, project, onSent }) => {
         type="url"
         required
         placeholder="https://github.com/owner/repo"
-        hint="Make sure it is public, so we can open it."
+        hint="It must be public."
         value={values.repo}
         onChange={(event) => change({ repo: event.target.value })}
         error={errors.repo}
         readOnly={busy}
       />
       <Field
-        label="Live page"
+        label="Live site"
         type="url"
         optional
         placeholder="https://"
-        hint="A link where people can try your project."
         value={values.demo}
         onChange={(event) => change({ demo: event.target.value })}
         error={errors.demo}
@@ -208,17 +205,16 @@ const ProjectForm = ({ userId, week, project, onSent }) => {
         label="Description"
         as="textarea"
         optional
-        rows={5}
+        rows={4}
         maxLength={MAX_DESCRIPTION}
-        hint={`What does it do, and what did you build it with? ${values.description.length} of ${MAX_DESCRIPTION} characters.`}
+        hint={`${values.description.length} of ${MAX_DESCRIPTION} characters.`}
         value={values.description}
         onChange={(event) => change({ description: event.target.value })}
         readOnly={busy}
       />
       <fieldset disabled={busy}>
         <legend className="mb-1 font-normal text-strong">
-          What kind of project is it?{" "}
-          <span className="font-light text-muted">(optional)</span>
+          Type <span className="font-light text-muted">(optional)</span>
         </legend>
         <div className="flex flex-wrap gap-x-8">
           {kinds.map(({ tag, label }) => (
@@ -248,11 +244,11 @@ const ProjectForm = ({ userId, week, project, onSent }) => {
         <FormMessage
           ref={failureRef}
           tone="bad"
-          title="Your project was not sent"
+          title="Your project was not submitted"
           action={
             alreadySent(failure) && (
               <Button to="/dashboard" variant="secondary">
-                Open your dashboard
+                Open dashboard
               </Button>
             )
           }
@@ -261,20 +257,13 @@ const ProjectForm = ({ userId, week, project, onSent }) => {
         </FormMessage>
       )}
 
-      <div className="border-t border-line pt-6">
-        {project?.status !== "approved" && (
-          <p className="mb-5">
-            We review every project. When yours is approved, it appears in the
-            gallery.
-          </p>
-        )}
-        <Button type="submit" busy={busy} busyLabel="Sending">
-          {project ? "Save your changes" : "Submit your project"}
-        </Button>
-        <p className="mt-4 text-sm text-muted">
-          We keep what you type on this device until you send it.
-        </p>
-      </div>
+      <Button
+        type="submit"
+        busy={busy}
+        busyLabel={project ? "Saving" : "Submitting"}
+      >
+        {project ? "Save changes" : "Submit project"}
+      </Button>
     </form>
   );
 };

@@ -38,8 +38,9 @@ const Now = () => (
 );
 
 const layout =
-  "shell-wide grid items-center gap-8 landscape:grid-cols-2 lg:grid-cols-2";
-const art = "mx-auto w-full max-w-[min(100%,56svh)] landscape:max-w-[min(100%,80svh)]";
+  "shell grid items-center gap-8 landscape:grid-cols-2 lg:grid-cols-2";
+const art =
+  "mx-auto w-full max-w-[min(100%,56svh)] landscape:max-w-[min(100%,80svh)]";
 
 const StillGrowth = () => (
   <section aria-label="How we grew">
@@ -48,7 +49,11 @@ const StillGrowth = () => (
         <div>
           <First />
         </div>
-        <svg viewBox="35 42 30 16" aria-hidden="true" className="mx-auto w-full max-w-sm text-ember">
+        <svg
+          viewBox="35 42 30 16"
+          aria-hidden="true"
+          className="mx-auto w-full max-w-sm text-ember"
+        >
           <g fill="currentColor">{circles(founders)}</g>
         </svg>
       </div>
@@ -87,7 +92,11 @@ const MovingGrowth = () => {
 
   return (
     <LazyMotion features={domAnimation} strict>
-      <section ref={ref} aria-label="How we grew" className="relative h-[260vh]">
+      <section
+        ref={ref}
+        aria-label="How we grew"
+        className="relative h-[260vh]"
+      >
         <div className="sticky top-0 h-[100svh] overflow-hidden">
           <div className="night absolute inset-0 bg-page" />
           <m.div
@@ -98,10 +107,16 @@ const MovingGrowth = () => {
             className={`relative h-full content-center py-6 text-strong ${layout}`}
           >
             <div className="grid">
-              <m.div className="[grid-area:1/1]" style={{ opacity: firstOpacity }}>
+              <m.div
+                className="[grid-area:1/1]"
+                style={{ opacity: firstOpacity }}
+              >
                 <First />
               </m.div>
-              <m.div className="[grid-area:1/1]" style={{ opacity: nowOpacity }}>
+              <m.div
+                className="[grid-area:1/1]"
+                style={{ opacity: nowOpacity }}
+              >
                 <Now />
               </m.div>
             </div>

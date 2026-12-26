@@ -3,7 +3,7 @@ import { useDispatch } from "react-redux";
 import { resetAdminUserPassword } from "../../redux/thunks/adminThunks";
 import { Field } from "../ui";
 import FormDialog from "./FormDialog";
-import { PASSWORD_HINT, passwordError } from "./password";
+import { passwordHint, passwordError } from "../../utils/password";
 import { teamName } from "./records";
 
 const PasswordForm = ({ team, onSaved, onClose }) => {
@@ -28,18 +28,18 @@ const PasswordForm = ({ team, onSaved, onClose }) => {
       validate={validate}
       onSave={save}
       onClose={onClose}
-      saveLabel="Set the password"
+      saveLabel="Set password"
     >
       {({ field }) => (
         <>
           <p>
             The old password stops working at once. Send the new one to the
-            team yourself.
+            team.
           </p>
           <Field
             {...field("newPassword")}
             label="New password"
-            hint={PASSWORD_HINT}
+            hint={passwordHint}
             autoComplete="off"
             spellCheck={false}
             data-autofocus

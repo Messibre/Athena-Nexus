@@ -6,9 +6,7 @@ import { contacts } from "../content/site";
 
 const TermsOfService = () => (
   <div className="shell pb-20">
-    <PageHeader title="Terms">
-      <p>The rules for using Athena Nexus, in plain words.</p>
-    </PageHeader>
+    <PageHeader title="Terms" />
 
     <TextSection title="Use it to learn and build">
       <p>

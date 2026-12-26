@@ -13,8 +13,8 @@ import {
   timeOf,
   toDateField,
   toLines,
-  weekName,
 } from "./records";
+import { weekName } from "../../utils/weeks";
 
 const WeekForm = ({ week, weeks, onSaved, onClose }) => {
   const dispatch = useDispatch();
@@ -22,10 +22,11 @@ const WeekForm = ({ week, weeks, onSaved, onClose }) => {
   const activeWeek = weeks.find(
     (other) => other.isActive && other._id !== week._id,
   );
-  const nextNumber = Math.max(0, ...weeks.map((one) => one.week_number || 0)) + 1;
+  const nextNumber =
+    Math.max(0, ...weeks.map((one) => one.week_number || 0)) + 1;
 
   const initial = {
-    week_number: String(isNew ? nextNumber : week.week_number ?? ""),
+    week_number: String(isNew ? nextNumber : (week.week_number ?? "")),
     title: week.title || "",
     description: week.description || "",
     startDate: toDateField(week.startDate),
@@ -72,14 +73,14 @@ const WeekForm = ({ week, weeks, onSaved, onClose }) => {
     ).unwrap();
     onSaved(
       isNew
-        ? `Week ${payload.week_number} is saved. Edit it to make it this week's challenge.`
+        ? `Week ${payload.week_number} is saved. Edit it to make it active.`
         : `Week ${payload.week_number} is saved.`,
     );
   };
 
   return (
     <FormDialog
-      title={isNew ? "Add a week" : `Edit week ${week.week_number}`}
+      title={isNew ? "Add week" : `Edit week ${week.week_number}`}
       initial={initial}
       validate={validate}
       onSave={save}
@@ -113,14 +114,13 @@ const WeekForm = ({ week, weeks, onSaved, onClose }) => {
               {...field("startDate")}
               type="datetime-local"
               label="Start"
-              hint="In the time of this device."
               optional
             />
             <Field
               {...field("deadlineDate")}
               type="datetime-local"
               label="Deadline"
-              hint="After this, teams cannot submit or change a project."
+              hint="Teams can't submit after this."
               optional
             />
           </div>
@@ -128,23 +128,21 @@ const WeekForm = ({ week, weeks, onSaved, onClose }) => {
             {...field("resources")}
             as="textarea"
             rows={4}
-            label="Resources"
+            label="Helpful links"
             hint="One link per line."
             optional
           />
           {isNew ? (
-            <p className="text-muted">
-              Teams see the week in the list of challenges as soon as you save
-              it. To make it this week&apos;s challenge, save it and then edit
-              it.
+            <p className="text-sm text-muted">
+              To make this week active, save it first and then edit it.
             </p>
           ) : (
             <CheckField
-              label="This week's challenge"
+              label="Active"
               hint={
                 activeWeek
-                  ? `Only one week can be this. Now it is ${weekName(activeWeek)}. Turn it off there first.`
-                  : "Teams see this week first when they open the challenges or submit a project."
+                  ? `Only one week can be active. Turn off ${weekName(activeWeek)} first.`
+                  : "Teams see this week first."
               }
               disabled={Boolean(activeWeek) && !week.isActive}
               checked={values.isActive}

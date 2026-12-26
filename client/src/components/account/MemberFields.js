@@ -3,7 +3,15 @@ import { flushSync } from "react-dom";
 import { Button, ConfirmDialog, Field } from "../ui";
 import { hasData, newMember } from "./profile";
 
-const Member = ({ member, position, error, open, onToggle, onChange, onRemove }) => {
+const Member = ({
+  member,
+  position,
+  error,
+  open,
+  onToggle,
+  onChange,
+  onRemove,
+}) => {
   const title = member.name || `Member ${position}`;
   const field = (name) => ({
     value: member[name],
@@ -13,20 +21,23 @@ const Member = ({ member, position, error, open, onToggle, onChange, onRemove })
 
   return (
     <li className="border-b border-line">
-      <details open={open} onToggle={(event) => onToggle(event.currentTarget.open)}>
+      <details
+        open={open}
+        onToggle={(event) => onToggle(event.currentTarget.open)}
+      >
         <summary className="flex min-h-touch cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
           <span className="min-w-0 break-words">
             <span className="text-strong">{title}</span>
             {member.role && <span className="text-muted">, {member.role}</span>}
           </span>
           <span className="link shrink-0 text-sm">
-            {open ? "Close" : "Change"}
+            {open ? "Close" : "Edit"}
           </span>
         </summary>
         <div
           role="group"
           aria-label={title}
-          className="grid gap-6 pb-8 pt-3 sm:grid-cols-2"
+          className="grid gap-5 pb-6 pt-2 sm:grid-cols-2"
         >
           <Field label="Name" {...field("name")} data-member={member.key} />
           <Field label="Role" optional {...field("role")} />
@@ -117,10 +128,10 @@ const MemberFields = ({ members, errors, onChange }) => {
           ))}
         </ul>
       ) : (
-        <p>You have not added anyone yet.</p>
+        <p>No members yet.</p>
       )}
       <Button ref={addRef} variant="secondary" onClick={add}>
-        Add a member
+        Add member
       </Button>
       <ConfirmDialog
         open={Boolean(leaving)}
@@ -130,8 +141,7 @@ const MemberFields = ({ members, errors, onChange }) => {
         onConfirm={() => remove(leaving.key)}
         onClose={() => setLeaving(null)}
       >
-        Their name, role, GitHub username, email and text go away when you save
-        your changes.
+        Their details are deleted when you save your changes.
       </ConfirmDialog>
     </>
   );

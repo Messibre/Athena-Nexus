@@ -24,7 +24,7 @@ const sections = [
     tab: "stats",
     label: "Overview",
     Section: Overview,
-    needs: ["stats", "submissions", "milestoneSubmissions", "feedback"],
+    needs: ["submissions", "milestoneSubmissions", "feedback"],
   },
   {
     tab: "submissions",
@@ -103,12 +103,9 @@ const AdminPanel = () => {
           <Notice
             tone="bad"
             title={`${label} did not load`}
-            className="mt-6 lg:mt-10"
+            className="mt-8"
             action={
-              <Button
-                variant="secondary"
-                onClick={() => failed.forEach(load)}
-              >
+              <Button variant="secondary" onClick={() => failed.forEach(load)}>
                 Try again
               </Button>
             }
@@ -122,7 +119,7 @@ const AdminPanel = () => {
       return (
         <>
           <h1 className="sr-only">{label}</h1>
-          <Loading />
+          <Loading shape="list" className="pt-8" />
         </>
       );
     }
@@ -130,7 +127,7 @@ const AdminPanel = () => {
   };
 
   return (
-    <div className="shell-wide flex flex-col pb-20 lg:flex-row lg:gap-12">
+    <div className="shell flex flex-col pb-20 lg:flex-row lg:gap-12">
       <AdminNav sections={sections} current={tab} waiting={waiting} />
       <div
         ref={contentRef}

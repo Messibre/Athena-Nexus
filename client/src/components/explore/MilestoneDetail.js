@@ -3,41 +3,16 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { contacts } from "../../content/site";
 import { Button, Loading, Notice, StatusTag } from "../ui";
 import MilestoneForm from "./MilestoneForm";
+import ProjectLinks from "../ProjectLinks";
+import ReviewNote from "../ReviewNote";
 import OutLink from "./OutLink";
-import ReviewerNotes from "./ReviewerNotes";
 
-const whatNow = {
-  pending: "You can still change it until a reviewer approves it.",
-  rejected: (
-    <>
-      Change your work and save it here. Then{" "}
-      <a href={contacts.emailHref} className="link">
-        write to us
-      </a>
-      , so we know it is ready for another look.
-    </>
-  ),
-};
-
-const ApprovedWork = ({ submission, next, onOpenNext }) => (
+const ApprovedWork = ({ submission }) => (
   <>
-    <p>This work is approved, so it can no longer be changed.</p>
-    <ul className="space-y-2">
-      {submission.repoUrl && (
-        <li>
-          <OutLink href={submission.repoUrl}>Your code</OutLink>
-        </li>
-      )}
-      {submission.demoUrl && (
-        <li>
-          <OutLink href={submission.demoUrl}>Your live site</OutLink>
-        </li>
-      )}
-    </ul>
+    <ProjectLinks repoUrl={submission.repoUrl} liveUrl={submission.demoUrl} />
     {submission.notes && (
-      <p className="whitespace-pre-line">Your notes: {submission.notes}</p>
+      <p className="whitespace-pre-line">{submission.notes}</p>
     )}
-    {next && <Button onClick={onOpenNext}>Go to {next.title}</Button>}
   </>
 );
 
@@ -49,12 +24,7 @@ const YourWork = ({ account, mine, steps, step, onOpen }) => {
     return <Loading label="Opening your account" className="min-h-[12rem]" />;
   }
   if (!account.signedIn) {
-    return (
-      <>
-        <p>You need a team account to send your work for review.</p>
-        <Button to="/login">Log in to send your work</Button>
-      </>
-    );
+    return <Button to="/login">Log in to submit</Button>;
   }
   if (mine.status === "failed") {
     return (
@@ -62,19 +32,14 @@ const YourWork = ({ account, mine, steps, step, onOpen }) => {
         tone="bad"
         title="We could not load your work"
         action={<Button onClick={mine.retry}>Try again</Button>}
-      >
-        Try again to see what your team already sent.
-      </Notice>
+      />
     );
   }
   if (status === "locked") {
     const first = steps.find((other) => other.status === "next").challenge;
     return (
       <>
-        <p>
-          This challenge opens after you send {first.title}. You can already
-          read it here.
-        </p>
+        <p>You can submit this after {first.title}.</p>
         <Button onClick={() => onOpen(first._id)}>Go to {first.title}</Button>
       </>
     );
@@ -84,14 +49,21 @@ const YourWork = ({ account, mine, steps, step, onOpen }) => {
   return (
     <>
       {submission && <StatusTag status={status} />}
-      <ReviewerNotes>{submission?.reviewerNotes}</ReviewerNotes>
-      {whatNow[status] && <p>{whatNow[status]}</p>}
+      {(submission?.reviewerNotes || status === "rejected") && (
+        <ReviewNote note={submission.reviewerNotes} />
+      )}
+      {/* The review queue does not show changed work again by itself. */}
+      {status === "rejected" && (
+        <p>
+          After you change it,{" "}
+          <a href={contacts.emailHref} className="link">
+            write to us
+          </a>
+          , so we review it again.
+        </p>
+      )}
       {status === "approved" ? (
-        <ApprovedWork
-          submission={submission}
-          next={next}
-          onOpenNext={openNext}
-        />
+        <ApprovedWork submission={submission} />
       ) : (
         <MilestoneForm
           key={challenge._id}
@@ -110,7 +82,7 @@ const TextList = ({ title, items, className, children }) =>
   items?.length > 0 && (
     <div>
       <h3 className="text-lg font-normal">{title}</h3>
-      <ul className={`mt-3 space-y-2 ${className}`}>
+      <ul className={`mt-2 space-y-1 ${className}`}>
         {items.map((item) => (
           <li key={item}>{children(item)}</li>
         ))}
@@ -119,33 +91,14 @@ const TextList = ({ title, items, className, children }) =>
   );
 
 // Says where this challenge is: topic, level and place in the level.
-const Position = ({ category, levels, level, steps, step }) => {
-  const number = steps.indexOf(step) + 1;
-  return (
-    <div className="mb-6">
-      <p>
-        <span className="font-normal text-accent">
-          {category.name}, level {level.levelNumber}
-        </span>
-        {level.title && `: ${level.title}`}
-        {levels.length > 1 && (
-          <span className="text-muted"> ({levels.length} levels in all)</span>
-        )}
-      </p>
-      <div aria-hidden="true" className="mt-3 flex gap-1">
-        {steps.map(({ challenge }) => (
-          <span
-            key={challenge._id}
-            className={`h-1.5 min-w-0 flex-1 rounded-full ${challenge === step.challenge ? "bg-accent" : "bg-line"}`}
-          />
-        ))}
-      </div>
-      <p className="mt-2 text-sm">
-        Challenge {number} of {steps.length}
-      </p>
-    </div>
-  );
-};
+const Position = ({ category, level, steps, step }) => (
+  <p className="mb-1">
+    <span className="font-normal text-accent">
+      {category.name}, level {level.levelNumber}
+    </span>
+    , challenge {steps.indexOf(step) + 1} of {steps.length}
+  </p>
+);
 
 const Neighbours = ({ steps, step, onOpen }) => {
   const index = steps.indexOf(step);
@@ -159,17 +112,35 @@ const Neighbours = ({ steps, step, onOpen }) => {
       className="flex flex-wrap justify-between gap-3 border-t border-line pt-6"
     >
       {before && (
-        <Button variant="quiet" onClick={() => onOpen(before._id)} className="-ml-3 text-left">
-          <ArrowLeft size={18} strokeWidth={1.5} aria-hidden="true" className="shrink-0" />
+        <Button
+          variant="quiet"
+          onClick={() => onOpen(before._id)}
+          className="-ml-3 text-left"
+        >
+          <ArrowLeft
+            size={18}
+            strokeWidth={1.5}
+            aria-hidden="true"
+            className="shrink-0"
+          />
           <span className="sr-only">Previous challenge: </span>
           {before.title || "Previous"}
         </Button>
       )}
       {after && (
-        <Button variant="quiet" onClick={() => onOpen(after._id)} className="-mr-3 ml-auto text-left">
+        <Button
+          variant={step.status === "approved" ? "primary" : "quiet"}
+          onClick={() => onOpen(after._id)}
+          className="ml-auto text-left"
+        >
           <span className="sr-only">Next challenge: </span>
           {after.title || "Next"}
-          <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" className="shrink-0" />
+          <ArrowRight
+            size={18}
+            strokeWidth={1.5}
+            aria-hidden="true"
+            className="shrink-0"
+          />
         </Button>
       )}
     </nav>
@@ -184,12 +155,12 @@ const MilestoneDetail = forwardRef(function MilestoneDetail(
   const { challenge } = step;
 
   return (
-    <article className="space-y-8">
+    <article className="max-w-text space-y-6">
       <div>
         <Button
           variant="quiet"
           onClick={onBack}
-          className="my-4 !px-0 md:hidden"
+          className="my-2 !px-0 md:hidden"
         >
           <ArrowLeft size={18} strokeWidth={1.5} aria-hidden="true" />
           All challenges
@@ -198,17 +169,16 @@ const MilestoneDetail = forwardRef(function MilestoneDetail(
         <h2
           ref={headingRef}
           tabIndex={-1}
-          className="scroll-mt-24 text-2xl font-extralight focus:outline-none"
+          className="scroll-mt-24 text-2xl font-light focus:outline-none"
         >
           {challenge.title || "No title yet"}
         </h2>
       </div>
-      <p className="whitespace-pre-line text-lg">
-        {challenge.description ||
-          "This challenge does not have a description yet."}
+      <p className="whitespace-pre-line">
+        {challenge.description || "No description yet."}
       </p>
       <TextList
-        title="What it needs"
+        title="Requirements"
         items={challenge.requirements}
         className="list-disc pl-5 marker:text-muted"
       >
@@ -219,7 +189,7 @@ const MilestoneDetail = forwardRef(function MilestoneDetail(
       </TextList>
       <section
         aria-labelledby="your-work"
-        className="space-y-6 border-t border-line pt-8"
+        className="space-y-4 border-t border-line pt-6"
       >
         <h3 id="your-work" className="text-xl font-light">
           Your work

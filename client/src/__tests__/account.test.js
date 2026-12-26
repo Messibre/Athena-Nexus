@@ -142,7 +142,7 @@ describe("signup", () => {
     for (const [name, value] of Object.entries(values)) {
       await userEvent.type(document.querySelector(`input[name="${name}"]`), value);
     }
-    await press(/create the account/i);
+    await press(/register team/i);
   };
 
   test("says which symbol a password can't have and sends nothing", async () => {
@@ -174,14 +174,13 @@ describe("signup", () => {
 describe("dashboard", () => {
   const nextStep = () => screen.findByRole("region", { name: /your project/i });
 
-  test("a team without a project is asked to submit and gets the guide", async () => {
+  test("a team without a project is asked to submit and sees one next step", async () => {
     open("/dashboard");
 
-    expect(within(await nextStep()).getByRole("link", { name: /submit your project/i })).toHaveAttribute(
+    expect(within(await nextStep()).getByRole("link", { name: /submit project/i })).toHaveAttribute(
       "href",
       "/submit?week=w4",
     );
-    expect(screen.getByRole("heading", { name: /new here/i })).toBeInTheDocument();
   });
 
   test("a rejected project shows the note and leads to the edit form", async () => {
@@ -194,11 +193,10 @@ describe("dashboard", () => {
 
     const region = await nextStep();
     expect(region).toHaveTextContent("Add a README.");
-    expect(within(region).getByRole("link", { name: /fix and send again/i })).toHaveAttribute(
+    expect(within(region).getByRole("link", { name: /fix project/i })).toHaveAttribute(
       "href",
       "/submit?week=w4&edit=s4",
     );
-    expect(screen.queryByRole("heading", { name: /new here/i })).toBeNull();
     const earlier = screen.getByRole("region", { name: /earlier projects/i });
     expect(within(earlier).getAllByRole("listitem")).toHaveLength(1);
   });
@@ -214,18 +212,15 @@ describe("dashboard", () => {
     });
 
     const region = await screen.findByRole("region", { name: "Your milestones" });
-    await waitFor(() => expect(region).toHaveTextContent("3 of 8 sent, 2 approved, 1 not approved"));
-    expect(region).toHaveTextContent("Next is level 2, Tic tac toe");
-    expect(region).toHaveTextContent("Not started yet: Node.js");
+    await waitFor(() => expect(region).toHaveTextContent("3 of 8 submitted, 2 approved, 1 not approved"));
+    expect(region).toHaveTextContent("Next: level 2, Tic tac toe");
+    expect(region).not.toHaveTextContent("Node.js");
 
     const link = within(region).getByRole("link", { name: "Continue with React" });
-    link.addEventListener("click", (event) => event.preventDefault());
-    await userEvent.click(link);
-    expect(JSON.parse(localStorage.getItem(`athena-milestones-resume:${ada._id || ada.id}`))).toEqual({
-      categoryId: "c1",
-      levelId: "l2",
-      challengeId: "ch9",
-    });
+    expect(link).toHaveAttribute(
+      "href",
+      "/milestones?topic=c1&level=l2&challenge=ch9",
+    );
   });
 
   test("the dashboard still works when the milestones do not load", async () => {
@@ -254,8 +249,8 @@ describe("dashboard", () => {
     });
 
     const region = await nextStep();
-    expect(region).toHaveTextContent(/did not leave a note/i);
-    expect(region).toHaveTextContent(/deadline has passed/i);
+    expect(region).toHaveTextContent(/ask us what to change/i);
+    expect(screen.getByText(/^closed/i)).toBeInTheDocument();
     expect(region.querySelector('a[href*="edit="]')).toBeNull();
   });
 
@@ -268,7 +263,7 @@ describe("dashboard", () => {
     });
 
     expect(await screen.findByRole("heading", { level: 1, name: /no challenge is open/i })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Unknown week" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Week no longer exists" })).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent(/invalid date|undefined|null/i);
   });
 
@@ -280,7 +275,6 @@ describe("dashboard", () => {
 
     expect(await screen.findByText(/could not load your projects/i)).toBeInTheDocument();
     expect(screen.queryByText(/not submitted yet/i)).toBeNull();
-    expect(screen.queryByRole("heading", { name: /new here/i })).toBeNull();
 
     await press(/try again/i);
     expect(await screen.findByText(/waiting for review/i)).toBeInTheDocument();
@@ -303,13 +297,13 @@ describe("submit", () => {
     expect(await descriptionField()).toHaveValue("Half a sentence");
     expect(screen.getByText(/we kept what you typed/i)).toBeInTheDocument();
 
-    await press(/submit your project/i);
-    expect(await screen.findByText(/your project was not sent/i)).toBeInTheDocument();
+    await press(/submit project/i);
+    expect(await screen.findByText(/your project was not submitted/i)).toBeInTheDocument();
     expect(await descriptionField()).toHaveValue("Half a sentence");
     expect(localStorage.getItem(draftKey("w4"))).not.toBeNull();
 
-    await press(/submit your project/i);
-    expect(await screen.findByRole("heading", { level: 1, name: /your project is sent/i })).toBeInTheDocument();
+    await press(/submit project/i);
+    expect(await screen.findByRole("heading", { level: 1, name: /your project is submitted/i })).toBeInTheDocument();
     expect(localStorage.getItem(draftKey("w4"))).toBeNull();
     expect(window.location.pathname).toBe("/submit");
     expect(sent("post", "/api/submissions")[1]).toEqual({
@@ -326,8 +320,8 @@ describe("submit", () => {
     open("/submit");
 
     expect(await repoField()).toHaveValue("https://github.com/ada/x");
-    await press("Clear it");
-    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Clear it" }));
+    await press("Clear the text");
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Clear the text" }));
 
     expect(await repoField()).toHaveValue("");
     expect(await repoField()).toHaveFocus();
@@ -351,7 +345,7 @@ describe("submit", () => {
   test("the first wrong field gets the focus and the message, and nothing is sent", async () => {
     open("/submit");
     await userEvent.type(await repoField(), "https://github.com/ada");
-    await press(/submit your project/i);
+    await press(/submit project/i);
 
     expect(await repoField()).toHaveFocus();
     expect(await repoField()).toHaveAccessibleDescription(/main address of your repository/i);
@@ -444,7 +438,7 @@ describe("settings", () => {
     open("/settings", { setup: saved });
     const name = await screen.findByLabelText("Team name");
     await userEvent.type(name, " Team");
-    await press(/save your changes/i);
+    await press(/save changes/i);
 
     expect(await screen.findByText("Your changes are saved.")).toHaveFocus();
     expect(sent("put", "/api/users/u1")[0].displayName).toBe("Ada Team");
@@ -462,8 +456,8 @@ describe("settings", () => {
 
     await press("Remove One");
     await press("Remove");
-    expect(screen.getByRole("button", { name: /add a member/i })).toHaveFocus();
-    await press(/save your changes/i);
+    expect(screen.getByRole("button", { name: /add member/i })).toHaveFocus();
+    await press(/save changes/i);
 
     await waitFor(() => expect(sent("put", "/api/users/u1")).toHaveLength(1));
     expect(sent("put", "/api/users/u1")[0].members).toEqual([
@@ -473,7 +467,7 @@ describe("settings", () => {
 
   test("a new empty member goes away without a question", async () => {
     open("/settings");
-    await press(/add a member/i);
+    await press(/add member/i);
     expect(screen.getAllByLabelText("Name")[2]).toHaveFocus();
     await press("Remove this member");
 
@@ -485,7 +479,7 @@ describe("settings", () => {
     open("/settings", {
       user: { ...ada, members: [ada.members[0], { ...ada.members[1], email: "two" }] },
     });
-    await press(/save your changes/i);
+    await press(/save changes/i);
 
     const email = screen.getAllByLabelText(/^email/i)[1];
     expect(email).toHaveFocus();
@@ -503,7 +497,7 @@ describe("settings", () => {
     open("/settings", { setup: saved });
     const picture = await screen.findByLabelText("Profile picture");
     await userEvent.upload(picture, new File(["x"], "team.png", { type: "image/png" }));
-    await press(/save your changes/i);
+    await press(/save changes/i);
 
     expect(await screen.findByText(/saved, but not every picture/i)).toBeInTheDocument();
     expect(picture).toHaveAccessibleDescription(/could not upload this picture/i);
@@ -521,7 +515,7 @@ describe("settings", () => {
     await userEvent.type(await screen.findByLabelText("Current password"), "wrong123");
     await userEvent.type(screen.getByLabelText("New password"), "demo12345");
     await userEvent.type(screen.getByLabelText("Repeat the new password"), "demo12345");
-    await press(/change the password/i);
+    await press(/change password/i);
 
     const current = screen.getByLabelText("Current password");
     await waitFor(() => expect(current).toHaveFocus());

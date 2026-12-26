@@ -4,7 +4,6 @@ import {
   getLeaderboard,
   getWeekById,
   getWeekSubmissions,
-  getPublicStats,
 } from "../weeksApi";
 import api from "../axios";
 
@@ -42,10 +41,5 @@ describe("weeksApi", () => {
     const id = "42";
     getWeekSubmissions(id);
     expect(api.get).toHaveBeenCalledWith(`/api/weeks/${id}/submissions`);
-  });
-
-  test("getPublicStats calls GET /api/weeks/stats/public", () => {
-    getPublicStats();
-    expect(api.get).toHaveBeenCalledWith("/api/weeks/stats/public");
   });
 });

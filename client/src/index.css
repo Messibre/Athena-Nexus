@@ -129,8 +129,14 @@
     @apply mx-auto w-full max-w-page px-5 sm:px-8;
   }
 
-  .shell-wide {
-    @apply mx-auto w-full max-w-wide px-5 sm:px-8;
+  /* The one thing on a page that a team can act on. */
+  .panel {
+    @apply rounded bg-raised p-5 sm:p-6;
+  }
+
+  /* Waits a moment, so a fast answer never shows a flash of grey. */
+  .loading {
+    animation: appear 150ms 200ms backwards;
   }
 
   .control {
@@ -161,6 +167,12 @@
 
   .skip-link:focus {
     transform: none;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
   }
 }
 

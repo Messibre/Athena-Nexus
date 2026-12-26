@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import TextSection from "../components/TextSection";
 import Founders from "../components/story/Founders";
-import { Button, Dots } from "../components/ui";
+import { Button } from "../components/ui";
 import { contacts } from "../content/site";
 import { hackathons, members, summary } from "../content/story";
 import { selectIsAuthenticated } from "../redux/selectors/authSelectors";
@@ -11,30 +11,22 @@ import { selectIsAuthenticated } from "../redux/selectors/authSelectors";
 const { breakThePattern, zeroToAgent } = hackathons;
 
 const steps = [
+  "Register your team of three. You share one account.",
   <>
-    <strong>Register your team.</strong> You are three people with one account.
-  </>,
-  <>
-    <strong>Read the challenge.</strong> There is a new one every week, with a
-    deadline. You can{" "}
+    Read the{" "}
     <Link to="/challenges" className="link">
-      read them all
-    </Link>{" "}
-    without an account.
+      weekly challenge
+    </Link>
+    . You do not need an account for this.
   </>,
+  "Build it and submit the link to your GitHub repository before the deadline.",
+  "We review it. The result appears on your dashboard.",
   <>
-    <strong>Build it and submit it.</strong> Send us the link to your GitHub
-    repository. Add a live demo if you have one.
-  </>,
-  <>
-    <strong>We review it.</strong> The answer appears on your dashboard.
-  </>,
-  <>
-    <strong>Show it.</strong> Approved projects go into the{" "}
+    Approved projects appear in the{" "}
     <Link to="/gallery" className="link">
       gallery
     </Link>
-    , for everyone to see.
+    .
   </>,
 ];
 
@@ -46,14 +38,14 @@ const contactLinks = [
 
 const JoinButton = () =>
   useSelector(selectIsAuthenticated) ? (
-    <Button to="/dashboard">Open your dashboard</Button>
+    <Button to="/dashboard">Open dashboard</Button>
   ) : (
     <Button to="/signup">Register your team</Button>
   );
 
 const About = () => (
   <div className="shell pb-20">
-    <header className="pb-20 pt-12 sm:pb-28 sm:pt-20">
+    <header className="pb-12 pt-10 sm:pb-16 sm:pt-14">
       <h1 className="max-w-[17ch] text-4xl font-extralight">
         We were three students who wanted to stay consistent
       </h1>
@@ -65,16 +57,13 @@ const About = () => (
 
     <section
       aria-labelledby="story-title"
-      className="grid gap-10 border-t border-line py-14 sm:py-20 lg:grid-cols-[17rem_1fr] lg:gap-12"
+      className="grid gap-4 border-t border-line py-8 lg:grid-cols-[17rem_1fr] lg:gap-12"
     >
-      <div>
-        <h2 id="story-title" className="text-xl font-light">
-          How it began
-        </h2>
-        <Dots filled={3} size={16} className="mt-5 gap-3 text-ember" />
-      </div>
-      <div className="max-w-text space-y-6 text-lg">
-        <p className="text-xl text-strong">
+      <h2 id="story-title" className="text-xl font-light">
+        How it began
+      </h2>
+      <div className="max-w-text space-y-4">
+        <p className="text-lg text-strong">
           Late one night, the three of us were talking about how to stay
           consistent. We wanted to build an environment where people push each
           other, and we dreamed bigger than just the three of us.
@@ -98,7 +87,7 @@ const About = () => (
           not enough. It takes a strong foundation, consistency and people
           beside you.
         </p>
-        <Founders className="pt-8" />
+        <Founders className="pt-4" />
       </div>
     </section>
 
@@ -107,7 +96,7 @@ const About = () => (
         {steps.map((step, index) => (
           <li
             key={index}
-            className="flex gap-6 border-b border-line py-5 first:pt-0"
+            className="flex gap-6 border-b border-line py-3 first:pt-0"
           >
             <span aria-hidden="true" className="w-4 shrink-0 text-muted">
               {index + 1}
@@ -117,19 +106,15 @@ const About = () => (
         ))}
       </ol>
       <p className="pt-2">
-        You can also learn one topic step by step in the{" "}
+        You can also learn a topic step by step in the{" "}
         <Link to="/milestones" className="link">
           milestones
         </Link>
         .
       </p>
-      <div className="pt-4">
-        <JoinButton />
-      </div>
     </TextSection>
 
-    <TextSection title="Talk to us">
-      <p>A question, a problem or an idea? Write to us.</p>
+    <TextSection title="Contact">
       <dl>
         {contactLinks.map(({ label, text, href }) => (
           <div

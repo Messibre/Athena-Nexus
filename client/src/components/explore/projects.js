@@ -1,3 +1,5 @@
+import { weekName } from "../../utils/weeks";
+
 // Weekly projects and milestone work come from two lists with different field
 // names. The gallery shows both, so both become the same kind of project here.
 
@@ -7,9 +9,6 @@ const teamOf = (user) => ({
   team: user?.displayName || user?.username || "Unknown team",
   username: user?.username || "",
 });
-
-export const weekLabel = ({ week_number, title }) =>
-  [`Week ${week_number}`, title].filter(Boolean).join(", ");
 
 export const fromWeekly = (submission) => {
   const week = submission.week_id;
@@ -21,7 +20,7 @@ export const fromWeekly = (submission) => {
     groupId: week?._id || "none",
     groupOrder: week?.week_number ?? -1,
     groupTitle: week?.title || "",
-    groupNote: week ? `Week ${week.week_number}` : "Other projects",
+    groupNote: week ? weekName(week) : "Other projects",
     text: submission.description || "",
     tags,
     kinds: tags,
@@ -41,9 +40,14 @@ export const fromMilestone = (submission) => {
     groupOrder: 0,
     groupTitle: challengeId?.title || "",
     groupNote:
-      [topic?.name, level && `level ${level.levelNumber}`]
+      [
+        [topic?.name, level && `level ${level.levelNumber}`]
+          .filter(Boolean)
+          .join(", "),
+        challengeId?.title,
+      ]
         .filter(Boolean)
-        .join(", ") || "Other milestones",
+        .join(": ") || "Other milestones",
     text: submission.notes || "",
     tags: [],
     kinds: topic?.name ? [topic.name] : [],

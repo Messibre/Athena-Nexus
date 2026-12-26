@@ -43,21 +43,16 @@ const isWebAddress = (value) =>
 const findErrors = ({ repoUrl, demoUrl }) => {
   const errors = {};
   if (!repoUrl.trim()) {
-    errors.repoUrl = "Add the link to your GitHub repo.";
+    errors.repoUrl = "Add the link to your GitHub repository.";
   } else if (!isGitHubRepo(repoUrl)) {
     errors.repoUrl =
-      "This is not a link to a GitHub repo. It looks like https://github.com/your-team/your-project";
+      "This is not a link to a GitHub repository. It looks like https://github.com/owner/repo";
   }
   if (demoUrl && !isWebAddress(demoUrl)) {
     errors.demoUrl = "This is not a full link. It needs to start with https://";
   }
   return errors;
 };
-
-const afterSaving = (status) =>
-  status === "rejected"
-    ? "The status stays “Not approved” until a reviewer reads your new version. Write to us, so we know it is ready."
-    : "The reviewer reads this version. The answer appears here.";
 
 const MilestoneForm = ({ userId, challenge, submission, next, onOpenNext }) => {
   const dispatch = useDispatch();
@@ -115,7 +110,6 @@ const MilestoneForm = ({ userId, challenge, submission, next, onOpenNext }) => {
         setResult({
           tone: "ok",
           title: "Your changes are saved",
-          text: afterSaving(saved?.status),
         });
       } else {
         saved = await dispatch(
@@ -128,8 +122,7 @@ const MilestoneForm = ({ userId, challenge, submission, next, onOpenNext }) => {
         ).unwrap();
         setResult({
           tone: "ok",
-          title: "Sent",
-          text: "Your work is waiting for review. The answer appears here.",
+          title: "Submitted for review",
         });
       }
       clearDraft(draft);
@@ -139,7 +132,7 @@ const MilestoneForm = ({ userId, challenge, submission, next, onOpenNext }) => {
     } catch (error) {
       setResult({
         tone: "bad",
-        title: "We could not send your work",
+        title: "We could not submit your work",
         text: `${typeof error === "string" ? `${error.replace(/\.$/, "")}. ` : ""}What you typed is still here, so you can try again.`,
       });
     } finally {
@@ -148,7 +141,7 @@ const MilestoneForm = ({ userId, challenge, submission, next, onOpenNext }) => {
   };
 
   return (
-    <form onSubmit={send} noValidate className="space-y-6">
+    <form onSubmit={send} noValidate className="space-y-5">
       {result && (
         <div
           ref={resultRef}
@@ -160,7 +153,11 @@ const MilestoneForm = ({ userId, challenge, submission, next, onOpenNext }) => {
             title={result.title}
             action={
               result.tone === "ok" &&
-              next && <Button onClick={onOpenNext}>Go to {next.title}</Button>
+              next && (
+                <Button variant="secondary" onClick={onOpenNext}>
+                  Go to {next.title}
+                </Button>
+              )
             }
           >
             {result.text}
@@ -169,7 +166,7 @@ const MilestoneForm = ({ userId, challenge, submission, next, onOpenNext }) => {
       )}
       <Field
         ref={repoRef}
-        label="GitHub repo"
+        label="GitHub repository"
         name="repoUrl"
         type="url"
         value={work.repoUrl}
@@ -178,7 +175,7 @@ const MilestoneForm = ({ userId, challenge, submission, next, onOpenNext }) => {
         required
         autoComplete="off"
         controlClassName="scroll-mt-32"
-        hint="Like https://github.com/your-team/your-project"
+        placeholder="https://github.com/owner/repo"
         error={errors.repoUrl}
       />
       <Field
@@ -196,36 +193,29 @@ const MilestoneForm = ({ userId, challenge, submission, next, onOpenNext }) => {
       />
       <Field
         as="textarea"
-        label="Notes"
+        label="Description"
         optional
         name="notes"
         value={work.notes}
         onChange={change}
         readOnly={sending}
-        hint="Say what you built. Everyone can read this in the gallery when your work is approved."
+        hint="Shown in the gallery when your work is approved."
       />
-      {submission && changed ? (
+      {submission && changed && (
         <p>
-          You have changes here that you did not send.{" "}
+          You have unsaved changes.{" "}
           <button type="button" onClick={undo} className="link">
-            Go back to the version you sent
+            Undo them
           </button>
         </p>
-      ) : (
-        !submission && (
-          <p>
-            A reviewer reads your work and the answer appears here.
-            {next && " The next challenge opens as soon as you send this one."}
-          </p>
-        )
       )}
       <Button
         type="submit"
         variant={submission && !changed ? "secondary" : "primary"}
         busy={sending}
-        busyLabel="Sending"
+        busyLabel={submission ? "Saving" : "Submitting"}
       >
-        {submission ? "Save changes" : "Send for review"}
+        {submission ? "Save changes" : "Submit for review"}
       </Button>
     </form>
   );

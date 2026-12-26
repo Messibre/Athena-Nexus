@@ -4,7 +4,7 @@ import { isFiltering } from "./GalleryFilters";
 
 const EmptyWeek = ({ week, loadWeek, onShowAll }) => {
   if (!week && loadWeek.status === "loading") {
-    return <Loading label="Loading the week" />;
+    return <Loading label="Loading the week" shape="cards" />;
   }
   return (
     <EmptyState
@@ -18,11 +18,7 @@ const EmptyWeek = ({ week, loadWeek, onShowAll }) => {
           Show all projects
         </Button>
       }
-    >
-      {week
-        ? "A project appears here after we review it."
-        : "The link may be old. All other projects are still here."}
-    </EmptyState>
+    />
   );
 };
 
@@ -36,7 +32,7 @@ const GalleryEmpty = ({
   isEmpty,
 }) => {
   if (load.status === "loading") {
-    return <Loading label="Loading the projects" />;
+    return <Loading label="Loading the projects" shape="cards" />;
   }
   if (load.status === "failed") {
     return (
@@ -58,11 +54,7 @@ const GalleryEmpty = ({
     return <EmptyWeek week={week} loadWeek={loadWeek} onShowAll={onShowAll} />;
   }
   if (isEmpty) {
-    return (
-      <EmptyState title="Nothing here yet">
-        The first project appears here when we approve it.
-      </EmptyState>
-    );
+    return <EmptyState title="No projects yet" />;
   }
   return (
     <EmptyState
@@ -72,9 +64,7 @@ const GalleryEmpty = ({
           Show all projects
         </Button>
       }
-    >
-      Try another word, or look at all projects.
-    </EmptyState>
+    />
   );
 };
 

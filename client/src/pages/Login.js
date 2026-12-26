@@ -74,27 +74,15 @@ const Login = () => {
   };
 
   return (
-    <div className="shell grid gap-10 pb-20 pt-10 sm:pt-16 lg:grid-cols-2 lg:gap-16">
-      <div>
-        <h1 className="text-3xl font-extralight">Log in</h1>
-        <p className="mt-3 max-w-text text-lg">
-          Use the username and password of your team.
-        </p>
-        <p className="mt-6 hidden lg:block">
-          No account yet?{" "}
-          <Link to="/signup" className="link">
-            Register your team
-          </Link>
-        </p>
-      </div>
-
-      <div className="w-full max-w-md lg:pt-2">
+    <div className="shell pb-20 pt-8 sm:pt-10">
+      <div className="mx-auto max-w-md">
+        <h1 className="mb-6 text-3xl font-light">Log in</h1>
         {error && (
           <FormMessage ref={messageRef} tone="bad" className="mb-6">
             {error}
           </FormMessage>
         )}
-        <form onSubmit={handleSubmit} noValidate className="space-y-6">
+        <form onSubmit={handleSubmit} noValidate className="space-y-5">
           <Field
             label="Username"
             name="username"
@@ -125,20 +113,18 @@ const Login = () => {
           </Button>
         </form>
 
-        <p className="mt-5 text-muted">
+        <p className="mt-4">
           Forgot your password?{" "}
           <a href={contacts.emailHref} className="link">
             Write to us
-          </a>{" "}
-          and we set a new one.
+          </a>
         </p>
 
-        <div className="mt-10 border-t border-line pt-6">
-          <p className="mb-4">Or log in with Google or GitHub.</p>
+        <div className="mt-6 border-t border-line pt-6">
           <ProviderButtons onSelect={handleOAuthLogin} />
         </div>
 
-        <p className="mt-10 lg:hidden">
+        <p className="mt-6">
           No account yet?{" "}
           <Link to="/signup" className="link">
             Register your team

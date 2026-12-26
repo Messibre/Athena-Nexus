@@ -1,6 +1,5 @@
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
-import WelcomeGuide from "../components/WelcomeGuide";
 import EarlierProjects from "../components/account/EarlierProjects";
 import MilestoneProgress from "../components/account/MilestoneProgress";
 import Ranking from "../components/account/Ranking";
@@ -35,7 +34,7 @@ const Dashboard = () => {
   const activeWeek = useLoad(() => dispatch(fetchActiveWeek()).unwrap());
 
   if (submissions.status === "loading" || activeWeek.status === "loading") {
-    return <Loading label="Loading your dashboard" className="min-h-[70vh]" />;
+    return <Loading label="Loading your dashboard" shape="page" />;
   }
 
   const week = activeWeek.data;
@@ -51,14 +50,15 @@ const Dashboard = () => {
   return (
     <div className="shell pb-20">
       {week ? (
-        <ThisWeek week={week} project={current} projectsFailed={projectsFailed} />
+        <ThisWeek
+          week={week}
+          project={current}
+          projectsFailed={projectsFailed}
+        />
       ) : (
         <PageHeader
-          title={weekFailed ? "Your dashboard" : "No challenge is open right now"}
-          className="pb-6"
-        >
-          {!weekFailed && "A new one comes every week. You will see it here."}
-        </PageHeader>
+          title={weekFailed ? "Dashboard" : "No challenge is open right now"}
+        />
       )}
 
       {weekFailed && (
@@ -67,21 +67,20 @@ const Dashboard = () => {
         </Retry>
       )}
       {projectsFailed && (
-        <div className="mt-10">
+        <div className="mt-6">
           <Retry onClick={submissions.retry}>
-            We could not load your projects. They are safe.
+            We could not load your projects.
           </Retry>
         </div>
       )}
 
-      {!projectsFailed && projects.length === 0 && (
-        <div className="mt-12">
-          <WelcomeGuide />
+      <div className="mt-12 grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0 space-y-12">
+          <MilestoneProgress />
+          {earlier.length > 0 && <EarlierProjects projects={earlier} />}
         </div>
-      )}
-      <MilestoneProgress userId={user?._id || user?.id} />
-      {earlier.length > 0 && <EarlierProjects projects={earlier} />}
-      <Ranking username={user?.username} />
+        <Ranking username={user?.username} />
+      </div>
     </div>
   );
 };

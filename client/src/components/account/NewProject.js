@@ -7,13 +7,8 @@ import { formatDateTime, isPast } from "../../utils/dates";
 import DeadlineLine from "./DeadlineLine";
 import ProjectForm from "./ProjectForm";
 import UnsentText from "./UnsentText";
-import {
-  editPath,
-  isOwnProject,
-  userIdOf,
-  weekIdOf,
-  weekName,
-} from "./projects";
+import { editPath, isOwnProject, userIdOf, weekIdOf } from "./projects";
+import { weekName } from "../../utils/weeks";
 
 const NewProject = ({ user, weeks, onSent }) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -38,7 +33,13 @@ const NewProject = ({ user, weeks, onSent }) => {
 
   return (
     <div className="shell pb-20">
-      <PageHeader title="Submit a project" className="pb-8">
+      <PageHeader
+        title={
+          isOpen && !(open.length > 1)
+            ? `Submit project for ${weekName(week)}`
+            : "Submit project"
+        }
+      >
         {isOpen && <DeadlineLine week={week} />}
       </PageHeader>
 
@@ -49,18 +50,18 @@ const NewProject = ({ user, weeks, onSent }) => {
             week
               ? `${weekName(week)} is closed`
               : asked
-                ? "We could not find that week"
+                ? "We could not find this week"
                 : "No challenge is open right now"
           }
           action={
             <Button to="/dashboard" variant="secondary">
-              Open your dashboard
+              Open dashboard
             </Button>
           }
         >
           {week
-            ? `The deadline was ${formatDateTime(week.deadlineDate)}, so we can't take new projects for this week.`
-            : !open.length && "A new one comes every week."}
+            ? `The deadline was ${formatDateTime(week.deadlineDate)}, so you can't submit a project now.`
+            : null}
         </Notice>
       )}
 
@@ -68,9 +69,7 @@ const NewProject = ({ user, weeks, onSent }) => {
         <Field
           label="Week"
           as="select"
-          controlClassName="px-3"
-          className={`max-w-text ${isOpen ? "mb-8" : "mt-8"}`}
-          hint="You can choose any week that is still open. Each week keeps its own text."
+          className={`max-w-text ${isOpen ? "mb-5" : "mt-6"}`}
           value={isOpen ? week._id : ""}
           onChange={chooseWeek}
         >
@@ -94,20 +93,18 @@ const NewProject = ({ user, weeks, onSent }) => {
       {isOpen && sent && (
         <Notice
           className="max-w-text"
-          title="Your team already sent a project for this week"
+          title="Your team already submitted a project for this week"
           action={
-            <Button to={editPath(week._id, sent._id)}>Edit your project</Button>
+            <Button to={editPath(week._id, sent._id)}>Edit project</Button>
           }
-        >
-          You can change it until the deadline.
-        </Notice>
+        />
       )}
       {isOpen && !sent && (
         <ProjectForm
           key={week._id}
           userId={userIdOf(user)}
           week={week}
-          onSent={(project) => onSent({ week, status: project?.status })}
+          onSent={(project) => onSent({ status: project?.status })}
         />
       )}
     </div>

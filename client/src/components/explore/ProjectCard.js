@@ -1,6 +1,6 @@
 import React, { memo, useState } from "react";
 import { ProjectImage } from "../ui";
-import OutLink from "./OutLink";
+import ProjectLinks from "../ProjectLinks";
 
 const LONG_TEXT = 220;
 
@@ -27,19 +27,15 @@ const Text = ({ children }) => {
 };
 
 const ProjectCard = ({ project }) => {
-  const [broken, setBroken] = useState(false);
   const { team, text, tags, repoUrl, liveUrl, picture } = project;
 
   return (
-    <li className="flex min-w-0 flex-col gap-3 rounded border border-line p-5 transition-colors hover:border-accent">
-      {picture && !broken && (
-        <ProjectImage
-          src={picture}
-          alt={`The project by ${team}`}
-          className="mb-2 aspect-[16/10] w-full"
-          onError={() => setBroken(true)}
-        />
-      )}
+    <li className="flex min-w-0 flex-col gap-3 rounded border border-line p-5">
+      <ProjectImage
+        src={picture}
+        alt={`The project by ${team}`}
+        className="mb-1 aspect-[16/10] w-full"
+      />
       <div>
         <h2
           tabIndex={-1}
@@ -47,35 +43,18 @@ const ProjectCard = ({ project }) => {
         >
           {team}
         </h2>
-        <p className="mt-1 text-sm">
-          <span className="font-normal text-accent">{project.groupNote}</span>
-          {project.groupTitle && ` ${project.groupTitle}`}
-        </p>
+        <p className="text-sm">{project.groupNote}</p>
       </div>
       {text && <Text>{text}</Text>}
       {tags.length > 0 && (
         <p className="text-sm text-muted">{tags.join(", ")}</p>
       )}
-      <p className="mt-auto flex flex-wrap gap-x-6">
-        {repoUrl && (
-          <OutLink
-            href={repoUrl}
-            about={`by ${team}`}
-            className="inline-flex min-h-touch items-center"
-          >
-            Code
-          </OutLink>
-        )}
-        {liveUrl && (
-          <OutLink
-            href={liveUrl}
-            about={`by ${team}`}
-            className="inline-flex min-h-touch items-center"
-          >
-            Live site
-          </OutLink>
-        )}
-      </p>
+      <ProjectLinks
+        repoUrl={repoUrl}
+        liveUrl={liveUrl}
+        about={`by ${team}`}
+        className="mt-auto"
+      />
     </li>
   );
 };

@@ -66,9 +66,8 @@ describe("about, privacy, terms and page not found", () => {
 
   test("page not found leads back into the site", () => {
     show(<NotFound />);
-    ["/", "/challenges", "/gallery", "/milestones", "/about"].forEach((path) =>
-      expect(linksTo(path)).toHaveLength(1),
-    );
+    expect(linksTo("/")).toHaveLength(1);
+    expect(linksTo(contacts.emailHref)).toHaveLength(1);
   });
 });
 

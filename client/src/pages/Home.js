@@ -11,22 +11,22 @@ const { breakThePattern, zeroToAgent } = hackathons;
 
 const steps = [
   "Register a team of three.",
-  "Read the new challenge. There is one every week.",
-  "Build it together and submit it before the deadline.",
+  "Read the weekly challenge.",
+  "Build it and submit it before the deadline.",
   "We review your project.",
-  "Approved projects appear in the gallery, for everyone to see.",
+  "Approved projects appear in the gallery.",
 ];
 
 const JoinButton = () =>
   useSelector(selectIsAuthenticated) ? (
-    <Button to="/dashboard">Open your dashboard</Button>
+    <Button to="/dashboard">Open dashboard</Button>
   ) : (
     <Button to="/signup">Register your team</Button>
   );
 
 const Night = () => (
   <section className="night bg-page text-ink">
-    <div className="shell-wide relative flex min-h-[calc(100svh-4.25rem)] flex-col justify-end pb-14 pt-6 sm:pb-20 lg:justify-center lg:pt-24">
+    <div className="shell relative flex min-h-[calc(100svh-4.25rem)] flex-col justify-end pb-14 pt-6 sm:pb-20 lg:justify-center lg:pt-24">
       <svg
         viewBox="16 8 64 62"
         aria-hidden="true"
@@ -51,7 +51,7 @@ const Night = () => (
       <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
         <JoinButton />
         <Button to="/gallery" variant="quiet">
-          See what teams have built
+          View gallery
         </Button>
       </div>
     </div>
@@ -60,11 +60,11 @@ const Night = () => (
 
 const Decision = () => (
   <section className="night bg-page text-ink">
-    <div className="shell-wide py-28 sm:py-40">
+    <div className="shell py-20 sm:py-28">
       <h2 className="max-w-[18ch] text-4xl font-extralight">
         That same night, we made a Telegram group and a simple page.
       </h2>
-      <p className="mt-8 max-w-text text-lg lg:ml-auto">
+      <p className="mt-8 max-w-text text-lg">
         We wanted a place where people push each other. We dreamed bigger than
         just the three of us.
       </p>
@@ -74,12 +74,12 @@ const Decision = () => (
 
 const Hackathons = () => (
   <section className="bg-page">
-    <div className="shell-wide pt-28 sm:pt-40">
+    <div className="shell pt-20 sm:pt-28">
       <p className="max-w-text text-xl font-light text-strong">
-        We tell each other to join hackathons. Here is what our members did.
+        We tell each other to join hackathons.
       </p>
 
-      <div className="mt-16 sm:mt-24">
+      <div className="mt-8 sm:mt-10">
         <h2 className="text-win font-extralight">{breakThePattern.result}</h2>
         <Dots
           filled={breakThePattern.ours.length}
@@ -87,24 +87,20 @@ const Hackathons = () => (
           size={22}
           className="mt-8 gap-4 text-ember"
         />
-        <div className="mt-8 grid gap-6 text-lg lg:grid-cols-2 lg:gap-16">
-          <p className="max-w-text">
-            {breakThePattern.name} was an {breakThePattern.event}, with{" "}
-            {breakThePattern.field}. Our members built{" "}
-            <strong>{breakThePattern.ours[0]}</strong> and{" "}
-            <strong>{breakThePattern.ours[1]}</strong>. Both made the top five.
-          </p>
-          <p className="max-w-text">
-            For most of these members, it was their first hackathon.
-          </p>
-        </div>
+        <p className="mt-8 max-w-text text-lg">
+          {breakThePattern.name} was an {breakThePattern.event}, with{" "}
+          {breakThePattern.field}. Our members built{" "}
+          <strong>{breakThePattern.ours[0]}</strong> and{" "}
+          <strong>{breakThePattern.ours[1]}</strong>. For most of these members,
+          it was their first hackathon.
+        </p>
       </div>
 
-      <div className="mt-32 sm:mt-48">
+      <div className="mt-20 sm:mt-28">
         <h2 className="text-win font-extralight">{zeroToAgent.result}</h2>
         <p className="mt-8 max-w-text text-lg">
-          {zeroToAgent.name} was a {zeroToAgent.event}, with{" "}
-          {zeroToAgent.field}. Both places went to our members.
+          {zeroToAgent.name} was a {zeroToAgent.event}, with {zeroToAgent.field}
+          .
         </p>
       </div>
     </div>
@@ -114,16 +110,15 @@ const Hackathons = () => (
         <span className="absolute left-[38%] top-[34%] h-4 w-4 rounded-full bg-ember ring-[6px] ring-page sm:h-5 sm:w-5" />
         <span className="absolute left-[61%] top-[58%] h-4 w-4 rounded-full bg-ember ring-[6px] ring-page sm:h-5 sm:w-5" />
       </div>
-      <figcaption className="shell-wide mt-4 text-muted">
-        A field of nearly 8,000 builders. The two bright dots are 1st and 2nd
-        place.
+      <figcaption className="shell mt-4 text-muted">
+        Every dot is a builder. The two bright ones are ours.
       </figcaption>
     </figure>
   </section>
 );
 
 const HowItWorks = () => (
-  <section className="shell-wide grid gap-12 py-28 sm:py-40 lg:grid-cols-2 lg:gap-16">
+  <section className="shell grid gap-12 py-20 sm:py-28 lg:grid-cols-2 lg:gap-16">
     <div>
       <h2 className="max-w-[12ch] text-4xl font-extralight">
         It began with three. Every team is three.
@@ -153,7 +148,7 @@ const HowItWorks = () => (
 
 const Belief = () => (
   <section className="border-t border-line">
-    <div className="shell-wide grid gap-16 py-28 sm:py-40 lg:grid-cols-2">
+    <div className="shell grid gap-16 py-20 sm:py-28 lg:grid-cols-2">
       <div>
         <h2 className="text-4xl font-extralight">{motto}</h2>
         <p className="mt-8 max-w-text text-lg">
@@ -162,9 +157,7 @@ const Belief = () => (
         </p>
       </div>
       <div>
-        <h2 className="text-lg font-light text-ink">
-          The three of us from that night
-        </h2>
+        <h2 className="text-lg font-light text-ink">The three of us</h2>
         <Founders className="mt-6" />
       </div>
     </div>
@@ -173,7 +166,7 @@ const Belief = () => (
 
 const NextThree = () => (
   <section className="border-t border-line">
-    <div className="shell-wide py-28 sm:py-44">
+    <div className="shell py-20 sm:py-28">
       <Dots size={22} className="gap-4 text-ember" />
       <h2 className="mt-8 max-w-[15ch] text-5xl font-extralight">
         The next three could be you and two friends.

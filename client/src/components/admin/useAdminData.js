@@ -6,7 +6,6 @@ import {
   fetchAdminMilestoneChallenges,
   fetchAdminMilestoneLevels,
   fetchAdminMilestoneSubmissions,
-  fetchAdminStats,
   fetchAdminSubmissions,
   fetchAdminUsers,
   fetchAdminWeeks,
@@ -14,7 +13,6 @@ import {
 import { errorText } from "./records";
 
 const loaders = {
-  stats: fetchAdminStats,
   weeks: fetchAdminWeeks,
   users: fetchAdminUsers,
   submissions: fetchAdminSubmissions,
@@ -42,9 +40,7 @@ const useAdminData = (needs) => {
       const update = (next) =>
         setStates((current) => ({ ...current, [name]: next }));
       setStates((current) =>
-        current[name] === "ready"
-          ? current
-          : { ...current, [name]: "loading" },
+        current[name] === "ready" ? current : { ...current, [name]: "loading" },
       );
       try {
         await dispatch(loaders[name]()).unwrap();
@@ -58,7 +54,7 @@ const useAdminData = (needs) => {
 
   useEffect(() => {
     [...new Set([...ALWAYS, ...needs])]
-      .filter((name) => name === "stats" || !asked.current.has(name))
+      .filter((name) => !asked.current.has(name))
       .forEach(load);
   }, [needs, load]);
 

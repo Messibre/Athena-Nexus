@@ -6,9 +6,6 @@ export const noFilters = { search: "", week: "all", kind: "all" };
 export const isFiltering = (filters) =>
   Object.keys(noFilters).some((name) => filters[name] !== noFilters[name]);
 
-// Browsers draw a select a little lower than an input.
-const height = "h-[3.25rem]";
-
 // "weekOptions" is missing for milestone work, because it belongs to no week.
 const GalleryFilters = ({
   filters,
@@ -23,9 +20,15 @@ const GalleryFilters = ({
   const change = ({ target: { name, value } }) =>
     onChange({ ...filters, [name]: value });
 
+  // A shared link can ask for something that no project has.
+  const kinds =
+    filters.kind === "all" || kindOptions.includes(filters.kind)
+      ? kindOptions
+      : [...kindOptions, filters.kind];
+
   return (
-    <div role="search" className="mt-6">
-      <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-x-4 gap-y-5 md:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_minmax(0,1fr)] md:gap-x-6">
+    <div role="search" className="mt-4">
+      <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-x-4 gap-y-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_minmax(0,1fr)] md:gap-x-6">
         <Field
           label="Search"
           type="search"
@@ -34,7 +37,7 @@ const GalleryFilters = ({
           onChange={change}
           placeholder="Team, challenge or word"
           className="col-span-2 md:col-span-1"
-          controlClassName={`${height} [&::-webkit-search-cancel-button]:grayscale`}
+          controlClassName="[&::-webkit-search-cancel-button]:grayscale"
         />
         {weekOptions && (
           <Field
@@ -44,7 +47,6 @@ const GalleryFilters = ({
             value={filters.week}
             onChange={change}
             className="min-w-0"
-            controlClassName={height}
           >
             <option value="all">All weeks</option>
             {weekOptions.map(({ value, label }) => (
@@ -61,10 +63,9 @@ const GalleryFilters = ({
           value={filters.kind}
           onChange={change}
           className="min-w-0"
-          controlClassName={height}
         >
           <option value="all">All</option>
-          {kindOptions.map((kind) => (
+          {kinds.map((kind) => (
             <option key={kind} value={kind}>
               {kind}
             </option>
@@ -82,7 +83,7 @@ const GalleryFilters = ({
         </p>
         {onClear && (
           <Button variant="quiet" className="!px-0" onClick={onClear}>
-            Clear search and filters
+            Clear filters
           </Button>
         )}
       </div>

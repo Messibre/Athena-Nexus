@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { contacts, motto, siteName } from "../content/site";
+import { contacts, siteName } from "../content/site";
 import { summary } from "../content/story";
 import { openFeedback } from "./FeedbackDialog";
 
@@ -18,25 +18,24 @@ const itemClass =
 
 const Footer = () => (
   <footer className="border-t border-line bg-page">
-    <div className="shell-wide grid gap-10 py-12 md:grid-cols-[1.2fr_1fr_auto] md:gap-8 md:py-16">
-      <div className="max-w-sm">
+    <div className="shell grid gap-8 py-10 lg:grid-cols-[auto_auto] lg:justify-between lg:gap-x-16 xl:grid-cols-[minmax(0,1fr)_auto_auto]">
+      <div className="max-w-sm lg:col-span-2 lg:max-w-none xl:col-span-1 xl:max-w-sm">
         <Link to="/" className="inline-flex items-center gap-3">
           <img
             src="/logo-96.png"
             alt=""
-            width="48"
-            height="48"
+            width="40"
+            height="40"
             loading="lazy"
-            className="h-12 w-12 rounded-sm"
+            className="h-10 w-10 rounded-sm"
           />
           <span className="text-lg font-normal text-strong">{siteName}</span>
         </Link>
-        <p className="mt-4">{summary}</p>
-        <p className="mt-4 text-muted">{motto}.</p>
+        <p className="mt-3">{summary}</p>
       </div>
 
-      <nav aria-label="Footer">
-        <ul className="grid grid-cols-2 gap-x-6">
+      <nav aria-label="Footer" className="self-start">
+        <ul className="grid grid-cols-2 self-start gap-x-10 sm:grid-cols-3">
           {pages.map(({ to, label }) => (
             <li key={to}>
               <Link to={to} className={itemClass}>
@@ -47,7 +46,7 @@ const Footer = () => (
         </ul>
       </nav>
 
-      <ul>
+      <ul className="grid self-start gap-x-10 sm:grid-cols-2">
         <li>
           <a
             href={contacts.telegram}
@@ -69,7 +68,10 @@ const Footer = () => (
           </a>
         </li>
         <li>
-          <a href={contacts.emailHref} className={`${itemClass} whitespace-nowrap`}>
+          <a
+            href={contacts.emailHref}
+            className={`${itemClass} whitespace-nowrap`}
+          >
             {contacts.email}
           </a>
         </li>

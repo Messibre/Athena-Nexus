@@ -6,14 +6,15 @@ import { changePassword } from "../../redux/thunks/authThunks";
 import FormMessage from "./FormMessage";
 import { showErrors } from "./formHelpers";
 import PasswordField from "./PasswordField";
-import { passwordError, passwordHint } from "./passwordRule";
+import { passwordError, passwordHint } from "../../utils/password";
 
 const empty = { currentPassword: "", newPassword: "", confirmPassword: "" };
 
 const findErrors = ({ currentPassword, newPassword, confirmPassword }) => {
   const errors = {};
   if (!currentPassword) errors.currentPassword = "Type your current password.";
-  if (passwordError(newPassword)) errors.newPassword = passwordError(newPassword);
+  if (passwordError(newPassword))
+    errors.newPassword = passwordError(newPassword);
   if (newPassword !== confirmPassword) {
     errors.confirmPassword = "The two new passwords are not the same.";
   }
@@ -63,10 +64,7 @@ const ChangePassword = ({ username }) => {
         }),
       ).unwrap();
       setValues(empty);
-      tell(
-        "ok",
-        "Your password is changed. Tell your team, because everyone needs the new one to log in.",
-      );
+      tell("ok", "Your password is changed. Tell your team.");
     } catch (reason) {
       if (/current password is incorrect/i.test(reason)) {
         showErrors(form, setErrors, {
@@ -75,7 +73,7 @@ const ChangePassword = ({ username }) => {
       } else {
         tell(
           "bad",
-          "We could not change your password. The old one still works. Check your connection and try again.",
+          "We could not change your password. Check your connection and try again.",
         );
       }
     } finally {
@@ -84,7 +82,11 @@ const ChangePassword = ({ username }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="max-w-md space-y-6 [&_.control]:scroll-mt-32">
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="max-w-md space-y-5 [&_.control]:scroll-mt-32"
+    >
       <input
         type="text"
         name="username"
@@ -118,9 +120,9 @@ const ChangePassword = ({ username }) => {
         type="submit"
         variant="secondary"
         busy={busy}
-        busyLabel="Changing the password"
+        busyLabel="Changing"
       >
-        Change the password
+        Change password
       </Button>
     </form>
   );

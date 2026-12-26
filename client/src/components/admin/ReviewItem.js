@@ -11,10 +11,15 @@ const ProjectLink = ({ label, url }) => {
   const text = url.replace(/^https?:\/\//i, "").replace(/\/$/, "");
   return (
     <div className="flex gap-x-3">
-      <dt className="w-10 shrink-0 py-0.5 text-muted">{label}</dt>
+      <dt className="w-20 shrink-0 py-0.5 text-muted">{label}</dt>
       <dd className="min-w-0 break-all py-0.5">
         {isWebLink(url) ? (
-          <a href={url} target="_blank" rel="noreferrer" className="link inline-block">
+          <a
+            href={url}
+            target="_blank"
+            rel="noreferrer"
+            className="link inline-block"
+          >
             {text}
           </a>
         ) : (
@@ -105,7 +110,7 @@ const ReviewItem = ({
       data-id={item.id}
       data-waiting={waiting && !busy}
       onKeyDown={onKeyDown}
-      className="scroll-mb-6 scroll-mt-24 border-t border-line py-6 focus-visible:outline-offset-8"
+      className="scroll-mb-6 scroll-mt-24 border-t border-line py-4 focus-visible:outline-offset-8"
     >
       <div className="grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
         <div className="flex min-w-0 flex-col-reverse gap-x-6 gap-y-4 sm:flex-row">
@@ -113,7 +118,6 @@ const ReviewItem = ({
             src={item.imageUrl}
             alt={`Screenshot from ${item.team}`}
             className="aspect-[4/3] w-40 shrink-0 self-start"
-            fallback={null}
           />
           <div className="min-w-0 flex-1">
             <h2 id={titleId} className="text-lg font-normal">
@@ -124,7 +128,7 @@ const ReviewItem = ({
             </h2>
             <p className="text-sm text-muted">
               {[
-                item.sentAt && `Sent ${formatDate(item.sentAt)}`,
+                item.sentAt && `Submitted ${formatDate(item.sentAt)}`,
                 item.status === "rejected" &&
                   item.changedAt &&
                   `Last change ${formatDate(item.changedAt)}`,
@@ -133,17 +137,17 @@ const ReviewItem = ({
                 .filter(Boolean)
                 .join(". ")}
             </p>
-            <p className="mt-3 max-w-text">
+            <p className="mt-2 max-w-text">
               {item.description || (
-                <span className="text-muted">No description.</span>
+                <span className="text-muted">No description</span>
               )}
             </p>
-            <dl className="mt-3 space-y-1">
-              <ProjectLink label="Repo" url={item.repoUrl} />
-              <ProjectLink label="Live" url={item.liveUrl} />
+            <dl className="mt-2">
+              <ProjectLink label="Code" url={item.repoUrl} />
+              <ProjectLink label="Live site" url={item.liveUrl} />
             </dl>
             {item.note && !noteOpen && (
-              <p className="mt-3 max-w-text border-l border-edge pl-4">
+              <p className="mt-2 max-w-text">
                 <span className="text-muted">Note to the team: </span>
                 {item.note}
               </p>
@@ -163,7 +167,7 @@ const ReviewItem = ({
           {!noteOpen && (
             <div className="-mx-3 lg:-my-2">
               <RowButton onClick={() => setNoteOpen(true)}>
-                {item.note ? "Change the note" : "Add a note"}
+                {item.note ? "Edit note" : "Add note"}
                 <span className="sr-only"> for {item.team}</span>
               </RowButton>
             </div>
@@ -181,7 +185,7 @@ const ReviewItem = ({
             optional
             hint={
               waiting
-                ? `${noteHint} It is saved when you approve or reject.`
+                ? `${noteHint} Saved when you approve or reject.`
                 : noteHint
             }
             value={draft ?? item.note}
@@ -196,7 +200,7 @@ const ReviewItem = ({
               busy={busy === "note"}
               busyLabel="Saving"
             >
-              Save the note
+              Save note
             </Button>
           )}
         </div>

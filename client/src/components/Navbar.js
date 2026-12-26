@@ -22,7 +22,7 @@ const publicLinks = [
 
 const teamLinks = [
   { to: "/dashboard", label: "Dashboard" },
-  { to: "/submit", label: "Submit a project" },
+  { to: "/submit", label: "Submit project" },
   { to: "/settings", label: "Settings" },
 ];
 
@@ -40,7 +40,9 @@ const barLink = ({ isActive }) =>
 
 const menuLink = ({ isActive }) =>
   `flex min-h-[3.25rem] items-center border-b border-line text-xl ${
-    isActive ? "text-strong underline decoration-accent decoration-2 underline-offset-8" : "text-ink"
+    isActive
+      ? "text-strong underline decoration-accent decoration-2 underline-offset-8"
+      : "text-ink"
   }`;
 
 const Navbar = () => {
@@ -89,7 +91,7 @@ const Navbar = () => {
         menuButton.focus();
       }
     };
-    const wide = window.matchMedia?.("(min-width: 1280px)");
+    const wide = window.matchMedia?.("(min-width: 1024px)");
     const onWide = () => setMenuOpen(false);
 
     document.addEventListener("keydown", onKeyDown);
@@ -124,13 +126,13 @@ const Navbar = () => {
     <header
       className={`${isHome ? "night" : "border-b border-line"} ${isHome && !menuOpen ? "relative" : "sticky top-0"} z-50 bg-page text-ink`}
     >
-      <div className="shell-wide flex min-h-[4.25rem] items-center justify-between gap-2">
+      <div className="shell flex min-h-[4.25rem] items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-1">
           {!isHome && (
             <button
               type="button"
               onClick={handleBack}
-              className={`${iconButton} -ml-3`}
+              className={`${iconButton} -ml-3 md:hidden`}
               aria-label="Go back"
             >
               <ArrowLeft size={20} strokeWidth={1.5} aria-hidden="true" />
@@ -146,7 +148,7 @@ const Navbar = () => {
 
         <nav
           aria-label="Main"
-          className="ml-auto hidden items-center gap-3 xl:flex"
+          className="ml-auto hidden items-center lg:gap-1 xl:gap-3 lg:flex"
         >
           {publicLinks.map(({ to, label }) => (
             <NavLink key={to} to={to} className={barLink}>
@@ -165,7 +167,7 @@ const Navbar = () => {
           )}
         </nav>
 
-        <div className="flex shrink-0 items-center sm:gap-1 xl:ml-4">
+        <div className="flex shrink-0 items-center sm:gap-1 lg:ml-4">
           <button
             type="button"
             onClick={() => dispatch(toggleTheme())}
@@ -195,7 +197,7 @@ const Navbar = () => {
               <Link
                 to="/settings"
                 title={name}
-                className="hidden min-h-touch max-w-[11rem] items-center px-2 text-ink transition-colors hover:text-strong xl:inline-flex"
+                className="hidden min-h-touch max-w-[8rem] xl:max-w-[11rem] items-center px-2 text-ink transition-colors hover:text-strong lg:inline-flex"
               >
                 <span className="truncate">{name}</span>
                 <span className="sr-only">, settings</span>
@@ -203,7 +205,7 @@ const Navbar = () => {
               <Button
                 variant="quiet"
                 onClick={handleLogout}
-                className="hidden xl:inline-flex"
+                className="hidden lg:inline-flex"
               >
                 Log out
               </Button>
@@ -214,7 +216,7 @@ const Navbar = () => {
             ref={menuButtonRef}
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
-            className={`${iconButton} -mr-3 xl:hidden`}
+            className={`${iconButton} -mr-3 lg:hidden`}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             aria-controls="site-menu"
@@ -232,9 +234,9 @@ const Navbar = () => {
         <div
           id="site-menu"
           ref={menuRef}
-          className="absolute inset-x-0 top-full h-[calc(100dvh-4.25rem)] overflow-y-auto border-t border-line bg-page xl:hidden"
+          className="absolute inset-x-0 top-full h-[calc(100dvh-4.25rem)] overflow-y-auto border-t border-line bg-page lg:hidden"
         >
-          <nav aria-label="Menu" className="shell-wide pb-10 pt-2">
+          <nav aria-label="Menu" className="shell pb-10 pt-2">
             {isAuthenticated && (
               <p className="break-words pb-1 pt-4 text-muted">{name}</p>
             )}
