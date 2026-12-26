@@ -128,7 +128,7 @@ const ReviewItem = ({
             </h2>
             <p className="text-sm text-muted">
               {[
-                item.sentAt && `Sent ${formatDate(item.sentAt)}`,
+                item.sentAt && `Submitted ${formatDate(item.sentAt)}`,
                 item.status === "rejected" &&
                   item.changedAt &&
                   `Last change ${formatDate(item.changedAt)}`,

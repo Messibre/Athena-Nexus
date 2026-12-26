@@ -109,7 +109,7 @@ const Weeks = () => {
           onClose={() => setDeleting(null)}
         >
           This removes the week with its description, dates and helpful links. No
-          team has sent a project for it. You cannot undo this.
+          team has submitted a project for it. You cannot undo this.
         </DeleteDialog>
       )}
     </>

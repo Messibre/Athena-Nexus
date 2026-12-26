@@ -188,7 +188,7 @@ const Milestones = () => {
           (inside > 0 &&
             `This level has ${plural(inside, "challenge")}. Delete the challenges first.`) ||
           (sent > 0 &&
-            `Teams have sent ${plural(sent, "submission")} for this level. A level with submissions cannot be deleted. You can hide it from teams instead.`),
+            `Teams have submitted ${plural(sent, "submission")} for this level. A level with submissions cannot be deleted. You can hide it from teams instead.`),
         text: "This removes the level and its description. It has no challenges and no submissions. You cannot undo this.",
         run: deleteAdminMilestoneLevel,
       };
@@ -199,7 +199,7 @@ const Milestones = () => {
         name: title,
         blocked:
           sent > 0 &&
-          `Teams have sent ${plural(sent, "submission")} for this challenge. A challenge with submissions cannot be deleted. You can hide it from teams instead.`,
+          `Teams have submitted ${plural(sent, "submission")} for this challenge. A challenge with submissions cannot be deleted. You can hide it from teams instead.`,
         text: "This removes the challenge with its description, requirements, helpful links and tags. No team has submitted work for it. You cannot undo this.",
         run: deleteAdminMilestoneChallenge,
       };
@@ -303,7 +303,12 @@ const Milestones = () => {
       </div>
 
       {editing("category") && (
-        <CategoryForm category={open.record} onSaved={saved} onClose={close} />
+        <CategoryForm
+          category={open.record}
+          lastPlace={Math.max(0, ...categories.map(({ order }) => order || 0))}
+          onSaved={saved}
+          onClose={close}
+        />
       )}
       {editing("level") && (
         <LevelForm

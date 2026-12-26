@@ -515,7 +515,7 @@ describe("weeks", () => {
 });
 
 describe("topics", () => {
-  test("a new topic gets its key from the name, an old one keeps its key", async () => {
+  test("a new topic goes last and gets its key from the name", async () => {
     openPanel("milestones");
     mock.onPost("/api/admin/milestones/categories").reply(201, category);
     await click("Add topic");
@@ -523,7 +523,11 @@ describe("topics", () => {
     await click("Save");
     await waitFor(() =>
       expect(sent("post", "/api/admin/milestones/categories")[0]).toMatchObject(
-        { name: "Data & AI", key: "data-ai" },
+        {
+          name: "Data & AI",
+          key: "data-ai",
+          order: Math.max(category.order || 0, emptyCategory.order || 0) + 1,
+        },
       ),
     );
   });
@@ -569,7 +573,7 @@ describe("deletes", () => {
     ["users", "Ada", /has 2 weekly submissions/],
     ["milestones", "Frontend", /has 1 level\b/],
     ["milestones", "Level 1: Basics", /has 1 challenge\b/],
-    ["milestones", "Build a form", /sent 1 submission for this challenge/],
+    ["milestones", "Build a form", /submitted 1 submission for this challenge/],
   ])("in %s, %s cannot be deleted and the reason is given", async (tab, name, reason) => {
     await openEverything(tab);
     await click(`Delete ${name}`);

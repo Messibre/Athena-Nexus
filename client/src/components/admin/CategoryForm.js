@@ -17,14 +17,15 @@ const keyFrom = (name) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "") || `topic-${Date.now()}`;
 
-const CategoryForm = ({ category, onSaved, onClose }) => {
+const CategoryForm = ({ category, lastPlace, onSaved, onClose }) => {
   const dispatch = useDispatch();
   const isNew = !category._id;
 
   const initial = {
     name: category.name || "",
     description: category.description || "",
-    order: String(category.order ?? ""),
+    // A new topic is still empty, so it goes last.
+    order: String(category.order ?? (isNew ? lastPlace + 1 : "")),
     isActive: category.isActive !== false,
   };
 

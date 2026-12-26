@@ -46,7 +46,7 @@ const ThisWeek = ({ week, project, projectsFailed }) => {
   const closed = isPast(week.deadlineDate);
 
   return (
-    <div className="grid gap-x-16 gap-y-6 pt-8 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid gap-x-16 gap-y-5 pt-8 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr]">
       <div className="min-w-0 max-w-text">
         <h1 className="text-3xl font-light">{weekName(week)}</h1>
         <p className="mt-2">
@@ -58,11 +58,10 @@ const ThisWeek = ({ week, project, projectsFailed }) => {
             </span>
           )}
         </p>
-        {week.description && (
-          <p className="mt-6 line-clamp-4">
-            {week.description}
-          </p>
-        )}
+      </div>
+
+      <div className="order-last min-w-0 max-w-text lg:order-none lg:col-start-1">
+        {week.description && <p className="line-clamp-4">{week.description}</p>}
         <Link
           to={`/challenges?week=${week._id}`}
           className="link mt-2 inline-flex min-h-touch items-center"
@@ -74,7 +73,7 @@ const ThisWeek = ({ week, project, projectsFailed }) => {
       {!projectsFailed && (
         <section
           aria-labelledby="your-project"
-          className="panel min-w-0 space-y-3 self-start"
+          className="panel min-w-0 space-y-3 self-start lg:col-start-2 lg:row-span-2 lg:row-start-1"
         >
           <h2 id="your-project" className="text-xl font-light">
             Your project
