@@ -53,7 +53,7 @@ const LevelForm = ({ level, categories, levels, onSaved, onClose }) => {
 
   return (
     <FormDialog
-      title={isNew ? "Add a level" : `Edit ${levelName(level)}`}
+      title={isNew ? "Add level" : `Edit ${levelName(level)}`}
       initial={initial}
       validate={validate}
       onSave={save}
@@ -61,14 +61,8 @@ const LevelForm = ({ level, categories, levels, onSaved, onClose }) => {
     >
       {({ field, values, set }) => (
         <>
-          <Field
-            {...field("categoryId")}
-            as="select"
-            label="Category"
-            hint="A level cannot move to another category."
-            disabled
-          >
-            <option value="">No category</option>
+          <Field {...field("categoryId")} as="select" label="Topic" disabled>
+            <option value="">No topic</option>
             {categories.map(({ _id, name }) => (
               <option key={_id} value={_id}>
                 {name}
@@ -97,7 +91,6 @@ const LevelForm = ({ level, categories, levels, onSaved, onClose }) => {
           />
           <CheckField
             label="Teams can see it"
-            hint="Turn this off to hide the level and keep everything in it."
             checked={values.isActive}
             onChange={(checked) => set("isActive", checked)}
           />

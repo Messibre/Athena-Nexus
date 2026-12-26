@@ -14,19 +14,13 @@ import { fetchWeeks } from "../redux/thunks/weeksThunks";
 
 const Guest = () => (
   <div className="shell pb-20">
-    <PageHeader title="Submit a project">
-      Log in with your team's account first. Then you come back here.
-    </PageHeader>
+    <PageHeader title="Submit project">You need a team account.</PageHeader>
     <div className="flex flex-wrap gap-3">
       <Button to="/login">Log in</Button>
       <Button to="/signup" variant="secondary">
-        Register your team
+        Register team
       </Button>
     </div>
-    <p className="mt-8 max-w-text">
-      No team yet? A team is three people. You build one project together for a
-      weekly challenge, and we review it before it appears in the gallery.
-    </p>
   </div>
 );
 
@@ -43,12 +37,12 @@ const Submit = () => {
 
   if (!user && !checkingAccount) return <Guest />;
   if (!user || weeks.status === "loading") {
-    return <Loading className="min-h-[70vh]" />;
+    return <Loading shape="page" />;
   }
   if (weeks.status === "failed") {
     return (
       <div className="shell pb-20">
-        <PageHeader title="Submit a project" />
+        <PageHeader title="Submit project" />
         <Notice
           tone="bad"
           className="max-w-text"

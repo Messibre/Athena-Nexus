@@ -151,7 +151,7 @@ describe("challenges", () => {
 
   test("a week without a title or deadline shows no invalid date", async () => {
     openApp("/challenges");
-    await userEvent.click(await button(/week 3/i));
+    await userEvent.click(await link(/week 3/i));
 
     expect(await pageTitle("Week 3")).toBeInTheDocument();
     expect(main().getAllByText("No deadline").length).toBeGreaterThan(0);
@@ -168,9 +168,9 @@ describe("challenges", () => {
 
   test("a closed week says so and links to its projects", async () => {
     openApp("/challenges", { user: ada });
-    await userEvent.click(await button(/week 1/i));
+    await userEvent.click(await link(/week 1/i));
 
-    expect(await link("See the projects")).toHaveAttribute(
+    expect(await link("View projects in gallery")).toHaveAttribute(
       "href",
       "/gallery/w1",
     );
@@ -188,7 +188,7 @@ describe("challenges", () => {
       },
     });
 
-    expect(await link("Edit your submission")).toHaveAttribute(
+    expect(await link("Edit project")).toHaveAttribute(
       "href",
       "/submit?week=w2&edit=s1",
     );
@@ -203,24 +203,24 @@ describe("challenges", () => {
     expect(
       await main().findByText("We could not load your project"),
     ).toBeInTheDocument();
-    expect(main().queryByText(/has not sent/i)).toBeNull();
+    expect(main().queryByText(/did not submit/i)).toBeNull();
   });
 
-  test("the phone back button returns from another week first", async () => {
-    window.innerWidth = 360;
+  test("the address says which week is open, and back returns to the first one", async () => {
     openApp("/challenges");
     await pageTitle("Reading list");
-    expect(pressPhoneBack()).toBe(false);
 
-    await userEvent.click(await button(/week 1/i));
+    await userEvent.click(await link(/week 1/i));
     await pageTitle("Personal page");
-    expect(pressPhoneBack()).toBe(true);
+    expect(window.location.search).toBe("?week=w1");
+
+    act(() => window.history.back());
     expect(await pageTitle("Reading list")).toBeInTheDocument();
   });
 });
 
 describe("milestones", () => {
-  const repo = () => main().findByLabelText("GitHub repo");
+  const repo = () => main().findByLabelText("GitHub repository");
 
   test("typed text stays when the list of sent work loads again", async () => {
     openApp("/milestones", { user: ada });
@@ -235,9 +235,9 @@ describe("milestones", () => {
     openApp("/milestones", { user: ada });
     mock.onPost("/api/milestones/submissions").reply(500, {});
     await userEvent.type(await repo(), "https://github.com/ada/typed");
-    await userEvent.click(await button("Send for review"));
+    await userEvent.click(await button("Submit for review"));
     expect(
-      await main().findByText("We could not send your work"),
+      await main().findByText("We could not submit your work"),
     ).toBeInTheDocument();
     expect(await repo()).toHaveValue("https://github.com/ada/typed");
 
@@ -266,7 +266,7 @@ describe("milestones", () => {
     mock
       .onGet("/api/milestones/submissions/my")
       .reply(200, [work("ch1", "pending")]);
-    await userEvent.click(await button("Send for review"));
+    await userEvent.click(await button("Submit for review"));
 
     await userEvent.click(await button("Go to Build a table"));
     expect(await repo()).toHaveValue("");
@@ -278,11 +278,11 @@ describe("milestones", () => {
   test("a wrong link is explained and nothing is sent", async () => {
     openApp("/milestones", { user: ada });
     await userEvent.type(await repo(), "https://example.com/ada");
-    await userEvent.click(await button("Send for review"));
+    await userEvent.click(await button("Submit for review"));
 
     expect(await repo()).toHaveFocus();
     expect(await repo()).toHaveAccessibleDescription(
-      /not a link to a GitHub repo/,
+      /not a link to a GitHub repository/,
     );
     expect(
       mock.history.post.filter(({ url }) => /milestones/.test(url)),
@@ -303,7 +303,7 @@ describe("milestones", () => {
     mock.onPut("/api/milestones/submissions/s-ch2").reply(200, {});
 
     expect(await main().findByText("Add labels.")).toBeInTheDocument();
-    const notes = main().getByLabelText(/notes/i);
+    const notes = main().getByLabelText(/description/i);
     await userEvent.clear(notes);
     await userEvent.type(notes, "Labels added");
     await userEvent.click(await button("Save changes"));
@@ -334,7 +334,7 @@ describe("milestones", () => {
     );
     mock.onPut("/api/milestones/submissions/s-ch1").reply(200, saved);
 
-    const repo = await main().findByLabelText(/GitHub repo/);
+    const repo = await main().findByLabelText(/GitHub repository/);
     await userEvent.clear(repo);
     await userEvent.type(repo, "https://github.com/ada/two.git");
     mock.onGet("/api/milestones/submissions/my").reply(200, [saved]);
@@ -359,10 +359,8 @@ describe("milestones", () => {
       },
     });
 
-    expect(
-      await main().findByText(/can no longer be changed/),
-    ).toBeInTheDocument();
-    expect(main().queryByLabelText("GitHub repo")).toBeNull();
+    expect(await main().findByText("Your work")).toBeInTheDocument();
+    expect(main().queryByLabelText("GitHub repository")).toBeNull();
   });
 
   test("says where you are and leads to the next challenge", async () => {
@@ -373,11 +371,26 @@ describe("milestones", () => {
     openApp("/milestones");
 
     expect(await main().findByText("Frontend, level 1")).toBeInTheDocument();
-    expect(main().getByText("Challenge 1 of 3")).toBeInTheDocument();
+    expect(main().getByText(/challenge 1 of 3/)).toBeInTheDocument();
     await userEvent.click(await button("Next challenge: Build a table"));
 
-    expect(await main().findByText("Challenge 2 of 3")).toBeInTheDocument();
+    expect(await main().findByText(/challenge 2 of 3/)).toBeInTheDocument();
     expect(await button(/^2 build a table/i)).toHaveAttribute("aria-current");
+  });
+
+  test("a link opens its challenge, also when the team stopped somewhere else", async () => {
+    localStorage.setItem(
+      "athena-milestones-resume:guest",
+      JSON.stringify({ ...place, challengeId: "ch1" }),
+    );
+    openApp("/milestones?topic=c1&level=l1&challenge=ch3");
+
+    expect(await main().findByText(/challenge 3 of 3/)).toBeInTheDocument();
+    await userEvent.click(await button(/^2 build a table/i));
+    expect(await main().findByText(/challenge 2 of 3/)).toBeInTheDocument();
+    expect(window.location.search).toBe(
+      "?topic=c1&level=l1&challenge=ch2",
+    );
   });
 
   test("a later challenge says which one comes first", async () => {
@@ -385,7 +398,7 @@ describe("milestones", () => {
     await userEvent.click(await button(/^3 build a menu/i));
 
     expect(await button("Go to Build a form")).toBeInTheDocument();
-    expect(main().queryByLabelText("GitHub repo")).toBeNull();
+    expect(main().queryByLabelText("GitHub repository")).toBeNull();
   });
 
   test("sent work can be changed, even when an earlier challenge is open", async () => {
@@ -462,6 +475,22 @@ describe("gallery", () => {
     await userEvent.click(await button("Show all projects"));
     expect(main().getByText("2 projects")).toBeInTheDocument();
     expect(main().getByLabelText("Search")).toHaveValue("");
+  });
+
+  test("filters stay in the address and open again from a link", async () => {
+    openApp("/gallery?search=chess&kind=Mobile");
+    expect(await main().findByLabelText("Search")).toHaveValue("chess");
+    expect(main().getByLabelText("Type")).toHaveValue("Mobile");
+
+    await userEvent.clear(main().getByLabelText("Search"));
+    await userEvent.type(main().getByLabelText("Search"), "todo");
+    await waitFor(() =>
+      expect(window.location.search).toBe("?search=todo&kind=Mobile"),
+    );
+    await userEvent.click(await button("Milestones"));
+    await waitFor(() =>
+      expect(window.location.search).toContain("view=milestones"),
+    );
   });
 
   test("projects with missing data still show", async () => {

@@ -41,7 +41,9 @@ const MembersField = ({ members, onChange }) => {
   }, [members]);
 
   const change = (key, next) =>
-    onChange(members.map((one) => (one.key === key ? { ...one, ...next } : one)));
+    onChange(
+      members.map((one) => (one.key === key ? { ...one, ...next } : one)),
+    );
 
   const toggle = (one) => {
     if (one.stored) change(one.key, { removed: !one.removed });
@@ -99,7 +101,7 @@ const MembersField = ({ members, onChange }) => {
         })}
       </ul>
       <Button variant="secondary" className="mt-4" onClick={add}>
-        Add a member
+        Add member
       </Button>
     </section>
   );

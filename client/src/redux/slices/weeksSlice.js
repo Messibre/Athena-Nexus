@@ -4,7 +4,6 @@ import {
   fetchActiveWeek,
   fetchWeekById,
   fetchWeekSubmissions,
-  fetchPublicStats,
   fetchLeaderboard,
 } from "../thunks/weeksThunks";
 
@@ -13,7 +12,6 @@ const initialState = {
   byId: {},
   activeWeek: null,
   submissionsByWeek: {},
-  publicStats: null,
   leaderboard: [],
   loading: false,
   error: null,
@@ -61,9 +59,6 @@ const weeksSlice = createSlice({
       .addCase(fetchWeekSubmissions.fulfilled, (state, action) => {
         state.submissionsByWeek[action.payload.weekId] =
           action.payload.submissions || [];
-      })
-      .addCase(fetchPublicStats.fulfilled, (state, action) => {
-        state.publicStats = action.payload || null;
       })
       .addCase(fetchLeaderboard.fulfilled, (state, action) => {
         state.leaderboard = Array.isArray(action.payload) ? action.payload : [];

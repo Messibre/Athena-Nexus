@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 import {
   selectMilestoneCategories,
   selectMilestoneChallenges,
@@ -36,10 +37,20 @@ const toSteps = (challenges, submissions) => {
   }));
 };
 
+const placeIn = (params) =>
+  params.has("topic")
+    ? {
+        categoryId: params.get("topic"),
+        levelId: params.get("level") || undefined,
+        challengeId: params.get("challenge") || undefined,
+      }
+    : null;
+
 // Loads the topics, the levels of one topic and the challenges of one level, and
-// remembers which challenge is on screen.
+// remembers which challenge is on screen. The address has it too, for sharing.
 const useMilestones = () => {
   const account = useAccount();
+  const [params, setParams] = useSearchParams();
   // Stays null until we know whose place to open.
   const [place, setPlace] = useState(null);
   const [resumed, setResumed] = useState(false);
@@ -85,7 +96,7 @@ const useMilestones = () => {
   useEffect(() => {
     if (account.checking) return;
     adoptGuestPlace(account.id);
-    const lastPlace = loadPlace(account.id) || {};
+    const lastPlace = placeIn(params) || loadPlace(account.id) || {};
     setPlace(lastPlace);
     setResumed(Boolean(lastPlace.challengeId));
   }, [account.checking, account.id]);
@@ -100,6 +111,14 @@ const useMilestones = () => {
     };
     setPlace(here);
     savePlace(account.id, here);
+    setParams(
+      {
+        topic: here.categoryId,
+        level: here.levelId,
+        challenge: here.challengeId,
+      },
+      { replace: true },
+    );
   }, [category?._id, level?._id, step?.challenge._id]);
 
   return {

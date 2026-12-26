@@ -7,7 +7,7 @@ import FormMessage from "../components/account/FormMessage";
 import PasswordField from "../components/account/PasswordField";
 import ProviderButtons from "../components/account/ProviderButtons";
 import { isEmail, showErrors } from "../components/account/formHelpers";
-import { passwordError, passwordHint } from "../components/account/passwordRule";
+import { passwordError, passwordHint } from "../utils/password";
 import { Button, Field } from "../components/ui";
 import { selectAuthActionLoading } from "../redux/selectors/authSelectors";
 import { readItem } from "../utils/storage";
@@ -76,7 +76,8 @@ const Signup = () => {
     } catch (err) {
       if (/username already exists/i.test(err)) {
         showErrors(form, setFieldErrors, {
-          username: "Another team has this username. Please choose a different one.",
+          username:
+            "Another team has this username. Please choose a different one.",
         });
         return;
       }
@@ -107,74 +108,68 @@ const Signup = () => {
   });
 
   return (
-    <div className="shell grid gap-10 pb-20 pt-10 sm:pt-16 lg:grid-cols-2 lg:gap-16">
-      <div>
-        <h1 className="text-3xl font-extralight">Register your team</h1>
-        <p className="mt-3 max-w-text text-lg">
-          A team is three people with one account. You all log in with the same
-          username and password.
-        </p>
-        <p className="mt-6">
-          Do you have an account?{" "}
+    <div className="shell pb-20 pt-8 sm:pt-10">
+      <div className="mx-auto max-w-2xl">
+        <h1 className="text-3xl font-light">Register your team</h1>
+        <p className="mb-6 mt-2">
+          One account for your team of three. Already have one?{" "}
           <Link to="/login" className="link">
             Log in
           </Link>
         </p>
-        <div className="mt-8 max-w-md border-t border-line pt-6 lg:mt-12">
-          <p className="mb-4">
-            You can also start with Google or GitHub, and add your team in the
-            settings later.
-          </p>
-          <ProviderButtons onSelect={handleOAuthSignup} />
-        </div>
-      </div>
-
-      <div className="w-full max-w-md border-t border-line pt-10 lg:border-0 lg:pt-2">
-        <form onSubmit={handleSubmit} noValidate className="space-y-6 [&_.control]:scroll-mt-32">
-          <Field
-            label="Team username"
-            hint="You need this name to log in."
-            autoComplete="username"
-            autoCapitalize="none"
-            spellCheck={false}
-            required
-            {...field("username")}
-          />
-          <Field
-            label="Team name"
-            optional
-            hint="Everyone sees this name in the gallery. If you leave it empty, we show your username."
-            autoComplete="organization"
-            {...field("displayName")}
-          />
-          <PasswordField
-            label="Password"
-            hint={passwordHint}
-            autoComplete="new-password"
-            required
-            {...field("password")}
-          />
-          <PasswordField
-            label="Repeat the password"
-            autoComplete="new-password"
-            required
-            {...field("confirmPassword")}
-          />
-          <Field
-            label="Contact email"
-            type="email"
-            optional
-            hint="So we can reach your team."
-            autoComplete="email"
-            {...field("email")}
-          />
-          <Field
-            label="Names of your members"
-            optional
-            hint="Put a comma between the names. You can change them later."
-            autoComplete="off"
-            {...field("members")}
-          />
+        <ProviderButtons
+          onSelect={handleOAuthSignup}
+          className="sm:grid-cols-2"
+        />
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="mt-6 space-y-5 border-t border-line pt-6 [&_.control]:scroll-mt-32"
+        >
+          <div className="grid items-start gap-5 sm:grid-cols-2">
+            <Field
+              label="Team username"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              required
+              {...field("username")}
+            />
+            <Field
+              label="Team name"
+              optional
+              hint="Shown in the gallery."
+              autoComplete="organization"
+              {...field("displayName")}
+            />
+            <PasswordField
+              label="Password"
+              hint={passwordHint}
+              autoComplete="new-password"
+              required
+              {...field("password")}
+            />
+            <PasswordField
+              label="Repeat the password"
+              autoComplete="new-password"
+              required
+              {...field("confirmPassword")}
+            />
+            <Field
+              label="Contact email"
+              type="email"
+              optional
+              autoComplete="email"
+              {...field("email")}
+            />
+            <Field
+              label="Members"
+              optional
+              hint="Names, separated by commas."
+              autoComplete="off"
+              {...field("members")}
+            />
+          </div>
           {error && (
             <FormMessage ref={messageRef} tone="bad">
               {error}
@@ -186,19 +181,19 @@ const Signup = () => {
             busy={actionLoading}
             busyLabel="Creating your account"
           >
-            Create the account
+            Register team
           </Button>
         </form>
-        <p className="mt-5 text-muted">
-          Read what we store on the{" "}
+        <p className="mt-4 text-sm text-muted">
+          Read our{" "}
           <Link to="/privacy" className="link">
             privacy
           </Link>{" "}
-          page and the rules on the{" "}
+          and{" "}
           <Link to="/terms" className="link">
             terms
           </Link>{" "}
-          page.
+          pages.
         </p>
       </div>
     </div>

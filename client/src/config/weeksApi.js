@@ -6,4 +6,3 @@ export const getLeaderboard = () => api.get("/api/weeks/leaderboard");
 export const getWeekById = (id) => api.get(`/api/weeks/${id}`);
 export const getWeekSubmissions = (id) =>
   api.get(`/api/weeks/${id}/submissions`);
-export const getPublicStats = () => api.get("/api/weeks/stats/public");

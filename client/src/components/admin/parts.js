@@ -1,10 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { Button, Notice, PageHeader } from "../ui";
 
-// A work tool needs its first row on the first screen, so this header is lower.
-export const SectionHeader = (props) => (
-  <PageHeader className="!gap-4 !pb-6 !pt-6 lg:!pt-10" {...props} />
-);
+export const SectionHeader = PageHeader;
 
 // Stays in view while you scroll, because the row you changed may be far down.
 export const DoneNotice = ({ children, onClose }) => {
@@ -56,7 +53,7 @@ export const RowList = ({ items, children, extra = 0, listRef, label }) => {
   );
 };
 
-export const rowClass = "border-t border-line py-5";
+export const rowClass = "border-t border-line py-4";
 
 // Lines up with the text above it when its row is pulled out by the same 12px.
 export const RowButton = (props) => (
@@ -70,7 +67,7 @@ export const RowActions = ({ name, onEdit, onDelete, children }) => (
     <RowButton onClick={onEdit}>
       Edit<span className="sr-only"> {name}</span>
     </RowButton>
-    <RowButton onClick={onDelete}>
+    <RowButton onClick={onDelete} className="!px-3 !text-bad">
       Delete<span className="sr-only"> {name}</span>
     </RowButton>
   </div>
@@ -86,9 +83,9 @@ export const CheckField = ({ label, hint, checked, disabled, onChange }) => {
         id={`${hintId}-box`}
         checked={checked}
         disabled={disabled}
-        aria-describedby={hintId}
+        aria-describedby={hint ? hintId : undefined}
         onChange={(event) => onChange(event.target.checked)}
-        className="mt-0.5 h-6 w-6 shrink-0 accent-strong"
+        className="mt-0.5 h-6 w-6 shrink-0 accent-action"
       />
       <div className="min-w-0">
         <label
@@ -97,9 +94,11 @@ export const CheckField = ({ label, hint, checked, disabled, onChange }) => {
         >
           {label}
         </label>
-        <p id={hintId} className="text-sm text-muted">
-          {hint}
-        </p>
+        {hint && (
+          <p id={hintId} className="text-sm text-muted">
+            {hint}
+          </p>
+        )}
       </div>
     </div>
   );

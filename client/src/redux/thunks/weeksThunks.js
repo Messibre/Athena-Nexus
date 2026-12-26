@@ -67,25 +67,6 @@ export const fetchWeekSubmissions = createAsyncThunk(
   },
 );
 
-export const fetchPublicStats = createAsyncThunk(
-  "weeks/fetchPublicStats",
-  async (_, thunkApi) => {
-    const cachedStats = thunkApi.getState()?.weeks?.publicStats;
-    if (cachedStats) {
-      return cachedStats;
-    }
-
-    try {
-      const response = await weeksApi.getPublicStats();
-      return response.data;
-    } catch (error) {
-      return thunkApi.rejectWithValue(
-        error.response?.data?.message || "Failed to fetch stats",
-      );
-    }
-  },
-);
-
 export const fetchLeaderboard = createAsyncThunk(
   "weeks/fetchLeaderboard",
   async (_, thunkApi) => {

@@ -13,7 +13,6 @@ import {
   fetchAdminSubmissions,
   updateAdminSubmissionStatus,
   exportAdminSubmissions,
-  fetchAdminStats,
   fetchAdminMilestoneCategories,
   createAdminMilestoneCategory,
   updateAdminMilestoneCategory,
@@ -37,7 +36,6 @@ const initialState = {
   weekById: {},
   users: [],
   submissions: [],
-  stats: null,
   milestoneCategories: [],
   milestoneLevels: [],
   milestoneChallenges: [],
@@ -159,7 +157,9 @@ const adminSlice = createSlice({
         state.actionLoading = false;
         if (action.payload && action.payload.id) {
           state.users = state.users.map((user) =>
-            user._id === action.payload.id ? { ...user, ...action.payload } : user,
+            user._id === action.payload.id
+              ? { ...user, ...action.payload }
+              : user,
           );
         }
       })
@@ -226,25 +226,15 @@ const adminSlice = createSlice({
         state.actionLoading = false;
         state.error = action.payload || "Failed to export submissions";
       })
-      .addCase(fetchAdminStats.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(fetchAdminStats.fulfilled, (state, action) => {
-        state.loading = false;
-        state.stats = action.payload || null;
-      })
-      .addCase(fetchAdminStats.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload || "Failed to fetch stats";
-      })
       .addCase(fetchAdminFeedback.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
       .addCase(fetchAdminFeedback.fulfilled, (state, action) => {
         state.loading = false;
-        state.feedbackItems = Array.isArray(action.payload) ? action.payload : [];
+        state.feedbackItems = Array.isArray(action.payload)
+          ? action.payload
+          : [];
       })
       .addCase(fetchAdminFeedback.rejected, (state, action) => {
         state.loading = false;
@@ -272,7 +262,9 @@ const adminSlice = createSlice({
       })
       .addCase(fetchAdminMilestoneCategories.fulfilled, (state, action) => {
         state.loading = false;
-        state.milestoneCategories = Array.isArray(action.payload) ? action.payload : [];
+        state.milestoneCategories = Array.isArray(action.payload)
+          ? action.payload
+          : [];
       })
       .addCase(fetchAdminMilestoneCategories.rejected, (state, action) => {
         state.loading = false;
@@ -285,7 +277,10 @@ const adminSlice = createSlice({
       .addCase(createAdminMilestoneCategory.fulfilled, (state, action) => {
         state.actionLoading = false;
         if (action.payload) {
-          state.milestoneCategories = [action.payload, ...state.milestoneCategories];
+          state.milestoneCategories = [
+            action.payload,
+            ...state.milestoneCategories,
+          ];
         }
       })
       .addCase(createAdminMilestoneCategory.rejected, (state, action) => {
@@ -328,7 +323,9 @@ const adminSlice = createSlice({
       })
       .addCase(fetchAdminMilestoneLevels.fulfilled, (state, action) => {
         state.loading = false;
-        state.milestoneLevels = Array.isArray(action.payload) ? action.payload : [];
+        state.milestoneLevels = Array.isArray(action.payload)
+          ? action.payload
+          : [];
       })
       .addCase(fetchAdminMilestoneLevels.rejected, (state, action) => {
         state.loading = false;
@@ -384,7 +381,9 @@ const adminSlice = createSlice({
       })
       .addCase(fetchAdminMilestoneChallenges.fulfilled, (state, action) => {
         state.loading = false;
-        state.milestoneChallenges = Array.isArray(action.payload) ? action.payload : [];
+        state.milestoneChallenges = Array.isArray(action.payload)
+          ? action.payload
+          : [];
       })
       .addCase(fetchAdminMilestoneChallenges.rejected, (state, action) => {
         state.loading = false;
@@ -397,7 +396,10 @@ const adminSlice = createSlice({
       .addCase(createAdminMilestoneChallenge.fulfilled, (state, action) => {
         state.actionLoading = false;
         if (action.payload) {
-          state.milestoneChallenges = [action.payload, ...state.milestoneChallenges];
+          state.milestoneChallenges = [
+            action.payload,
+            ...state.milestoneChallenges,
+          ];
         }
       })
       .addCase(createAdminMilestoneChallenge.rejected, (state, action) => {
@@ -440,7 +442,9 @@ const adminSlice = createSlice({
       })
       .addCase(fetchAdminMilestoneSubmissions.fulfilled, (state, action) => {
         state.loading = false;
-        state.milestoneSubmissions = Array.isArray(action.payload) ? action.payload : [];
+        state.milestoneSubmissions = Array.isArray(action.payload)
+          ? action.payload
+          : [];
       })
       .addCase(fetchAdminMilestoneSubmissions.rejected, (state, action) => {
         state.loading = false;
@@ -450,14 +454,24 @@ const adminSlice = createSlice({
         state.actionLoading = true;
         state.error = null;
       })
-      .addCase(updateAdminMilestoneSubmissionStatus.fulfilled, (state, action) => {
-        state.actionLoading = false;
-        state.milestoneSubmissions = applyReview(state.milestoneSubmissions, action.meta.arg);
-      })
-      .addCase(updateAdminMilestoneSubmissionStatus.rejected, (state, action) => {
-        state.actionLoading = false;
-        state.error = action.payload || "Failed to update milestone submission";
-      });
+      .addCase(
+        updateAdminMilestoneSubmissionStatus.fulfilled,
+        (state, action) => {
+          state.actionLoading = false;
+          state.milestoneSubmissions = applyReview(
+            state.milestoneSubmissions,
+            action.meta.arg,
+          );
+        },
+      )
+      .addCase(
+        updateAdminMilestoneSubmissionStatus.rejected,
+        (state, action) => {
+          state.actionLoading = false;
+          state.error =
+            action.payload || "Failed to update milestone submission";
+        },
+      );
   },
 });
 

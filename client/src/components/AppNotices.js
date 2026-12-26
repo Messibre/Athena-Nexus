@@ -67,11 +67,7 @@ const AppNotices = () => {
     >
       <div className="pointer-events-auto mx-auto flex max-w-xl flex-col gap-3">
         {error && (
-          <Notice
-            tone="bad"
-            title={error.title}
-            onClose={() => setError(null)}
-          >
+          <Notice tone="bad" title={error.title} onClose={() => setError(null)}>
             {error.message}
           </Notice>
         )}
@@ -81,7 +77,7 @@ const AppNotices = () => {
             className="flex items-center justify-between gap-4 rounded border border-edge bg-raised p-3 text-sm sm:p-4 sm:text-base"
           >
             <p>
-              We only use cookies to keep you logged in and safe. See our{" "}
+              We only use cookies to keep you logged in. See our{" "}
               <Link to="/privacy" className="link">
                 privacy
               </Link>{" "}
@@ -91,7 +87,7 @@ const AppNotices = () => {
               </Link>{" "}
               pages.
             </p>
-            <Button onClick={accept} className="shrink-0">
+            <Button variant="secondary" onClick={accept} className="shrink-0">
               Accept
             </Button>
           </section>

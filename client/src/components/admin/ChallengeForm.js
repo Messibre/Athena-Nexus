@@ -52,7 +52,7 @@ const ChallengeForm = ({
 
   return (
     <FormDialog
-      title={isNew ? "Add a challenge" : `Edit ${challenge.title}`}
+      title={isNew ? "Add challenge" : `Edit ${challenge.title}`}
       initial={initial}
       validate={validate}
       onSave={save}
@@ -61,26 +61,15 @@ const ChallengeForm = ({
       {({ field, values, set }) => (
         <>
           <div className="grid gap-6 sm:grid-cols-2">
-            <Field
-              {...field("categoryId")}
-              as="select"
-              label="Category"
-              disabled
-            >
-              <option value="">No category</option>
+            <Field {...field("categoryId")} as="select" label="Topic" disabled>
+              <option value="">No topic</option>
               {categories.map(({ _id, name }) => (
                 <option key={_id} value={_id}>
                   {name}
                 </option>
               ))}
             </Field>
-            <Field
-              {...field("levelId")}
-              as="select"
-              label="Level"
-              hint="A challenge cannot move to another level."
-              disabled
-            >
+            <Field {...field("levelId")} as="select" label="Level" disabled>
               <option value="">No level</option>
               {levelsOf(values.categoryId).map((level) => (
                 <option key={level._id} value={level._id}>
@@ -113,7 +102,7 @@ const ChallengeForm = ({
             {...field("resources")}
             as="textarea"
             rows={4}
-            label="Resources"
+            label="Helpful links"
             hint="One per line."
             optional
           />
@@ -134,7 +123,6 @@ const ChallengeForm = ({
           </div>
           <CheckField
             label="Teams can see it"
-            hint="Turn this off to hide the challenge and keep the submissions."
             checked={values.isActive}
             onChange={(checked) => set("isActive", checked)}
           />

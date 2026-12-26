@@ -31,18 +31,18 @@ const Field = forwardRef(function Field(
       <label
         htmlFor={controlId}
         className={
-          hideLabel ? "sr-only" : "mb-2 block text-base font-normal text-strong"
+          hideLabel
+            ? "sr-only"
+            : "mb-1.5 block text-base font-normal text-strong"
         }
       >
         {label}
-        {optional && (
-          <span className="font-light text-muted"> (optional)</span>
-        )}
+        {optional && <span className="font-light text-muted"> (optional)</span>}
       </label>
       <Control
         ref={ref}
         id={controlId}
-        className={`control ${Control === "textarea" ? "min-h-[8rem] resize-y" : "min-h-touch"} ${controlClassName}`}
+        className={`control ${Control === "textarea" ? "min-h-[7rem] resize-y" : "h-12"} ${controlClassName}`}
         aria-describedby={describedBy || undefined}
         aria-invalid={error ? true : undefined}
         {...props}
@@ -50,12 +50,12 @@ const Field = forwardRef(function Field(
         {children}
       </Control>
       {hint && (
-        <p id={hintId} className="mt-2 text-sm text-muted">
+        <p id={hintId} className="mt-1.5 text-sm text-muted">
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} className="mt-2 text-sm text-bad">
+        <p id={errorId} className="mt-1.5 text-sm text-bad">
           {error}
         </p>
       )}

@@ -6,7 +6,7 @@ import {
   selectAdminUsers,
 } from "../../redux/selectors/adminSelectors";
 import { deleteAdminUser } from "../../redux/thunks/adminThunks";
-import { formatDate } from "../../utils/dates";
+import useUrlState from "../../utils/useUrlState";
 import { Button, EmptyState, Field } from "../ui";
 import DeleteDialog from "./DeleteDialog";
 import {
@@ -32,7 +32,7 @@ const Teams = ({ reload }) => {
   const teams = useSelector(selectAdminUsers);
   const submissions = useSelector(selectAdminSubmissions);
   const milestoneSubmissions = useSelector(selectAdminMilestoneSubmissions);
-  const [search, setSearch] = useState("");
+  const [{ search }, setFilters] = useUrlState({ search: "" });
   // What is open: { kind: "edit" | "password" | "delete", team } or null.
   const [open, setOpen] = useState(null);
   const [done, setDone] = useState("");
@@ -78,7 +78,7 @@ const Teams = ({ reload }) => {
         title="Teams"
         actions={
           <Button onClick={() => setOpen({ kind: "edit", team: {} })}>
-            Add a team
+            Add team
           </Button>
         }
       />
@@ -92,9 +92,9 @@ const Teams = ({ reload }) => {
             placeholder="Team, member or email"
             className="max-w-text"
             value={search}
-            onChange={(event) => setSearch(event.target.value)}
+            onChange={(event) => setFilters({ search: event.target.value })}
           />
-          <p role="status" className="py-4 text-muted">
+          <p role="status" className="py-3 text-muted">
             {found.length ? plural(found.length, "team") : "No team matches."}
           </p>
           {found.length > 0 && (
@@ -106,11 +106,7 @@ const Teams = ({ reload }) => {
                 >
                   <div className="min-w-0">
                     <h2 className="text-lg font-normal">{teamName(team)}</h2>
-                    <p>
-                      {team.username}
-                      {team.created_at &&
-                        `, joined ${formatDate(team.created_at)}`}
-                    </p>
+                    {team.username !== teamName(team) && <p>{team.username}</p>}
                     <p className="text-sm text-muted">{describe(team)}</p>
                   </div>
                   <div className="min-w-0">
@@ -141,9 +137,7 @@ const Teams = ({ reload }) => {
           )}
         </>
       ) : (
-        <EmptyState title="No teams yet">
-          Teams show up here when they register. You can also add one yourself.
-        </EmptyState>
+        <EmptyState title="No teams yet" />
       )}
 
       {open?.kind === "edit" && (

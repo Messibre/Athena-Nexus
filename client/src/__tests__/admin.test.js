@@ -100,7 +100,6 @@ let mock;
 
 const openPanel = (tab, data = {}) => {
   const lists = {
-    "/api/admin/stats": { totalUsers: 2, totalWeeks: 3 },
     "/api/weeks": [week5, week4, week3],
     "/api/admin/users": [ada, loop],
     "/api/admin/submissions": [newer, approved, older],
@@ -164,6 +163,15 @@ describe("sections", () => {
     expect(mock.history.get.length).toBeLessThanOrEqual(7);
   });
 
+  test("the overview shows only what waits, and each row leads to it", async () => {
+    openPanel(null, { "/api/admin/milestones/submissions": [] });
+    expect(
+      await screen.findByRole("link", { name: /weekly submissions to review/i }),
+    ).toHaveAttribute("href", "/admin?tab=submissions");
+    expect(screen.queryByText(/milestone submissions to review/i)).toBeNull();
+    expect(screen.queryByText(/new feedback/i)).toBeNull();
+  });
+
   test("a list that did not load says so and loads on a second try", async () => {
     mock.onGet("/api/weeks").replyOnce(500, { message: "Server error" });
     openPanel("weeks");
@@ -206,13 +214,13 @@ describe("review queue", () => {
       "Loop LabWeek 3: Expense tracker",
     );
     expect(rows()[1]).toHaveFocus();
-    expect(screen.getByText("1 waiting, oldest first.")).toBeInTheDocument();
+    expect(screen.getByText("1 waiting, oldest first")).toBeInTheDocument();
   });
 
   test("rejects with a note", async () => {
     openPanel("submissions");
     mock.onPut("/api/admin/submissions/older/status").reply(200, {});
-    await click("Add a note for Loop Lab");
+    await click("Add note for Loop Lab");
     await userEvent.type(
       screen.getByRole("textbox", { name: /note to the team/i }),
       "Add a README.",
@@ -231,7 +239,7 @@ describe("review queue", () => {
     mock
       .onPut("/api/admin/submissions/older/status")
       .replyOnce(400, { message: "Submission is locked" });
-    await click("Add a note for Loop Lab");
+    await click("Add note for Loop Lab");
     const note = screen.getByRole("textbox", { name: /note to the team/i });
     await userEvent.type(note, "Nice work");
     await click("Approve Loop Lab");
@@ -239,7 +247,7 @@ describe("review queue", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Submission is locked");
     expect(note).toHaveValue("Nice work");
     expect(await button("Approve Loop Lab")).toBeEnabled();
-    expect(screen.getByText("2 waiting, oldest first.")).toBeInTheDocument();
+    expect(screen.getByText("2 waiting, oldest first")).toBeInTheDocument();
   });
 
   test("works with the keyboard alone, but not while a note is typed", async () => {
@@ -376,7 +384,7 @@ describe("teams", () => {
     expect(
       screen.getByText("Demo Two will be removed when you save"),
     ).toBeInTheDocument();
-    await click("Add a member");
+    await click("Add member");
     await click("Save");
 
     await waitFor(() => expect(sent("put", "/api/admin/users/u1")).toHaveLength(1));
@@ -386,7 +394,7 @@ describe("teams", () => {
   test("a new team is sent as before and shows up in the list", async () => {
     openPanel("users");
     mock.onPost("/api/admin/users").reply(201, { id: "u3", username: "nova" });
-    await click("Add a team");
+    await click("Add team");
     await userEvent.type(screen.getByLabelText("Username"), "nova");
     await userEvent.type(screen.getByLabelText("Password"), "short");
     await click("Save");
@@ -417,7 +425,7 @@ describe("teams", () => {
     mock.onPost("/api/admin/users/u1/reset-password").reply(200, {});
     await click("New password for Ada");
     await userEvent.type(screen.getByLabelText("New password"), "demo1234");
-    await click("Set the password");
+    await click("Set password");
     expect(await screen.findByText("Ada has a new password.")).toBeInTheDocument();
     expect(sent("post", "/api/admin/users/u1/reset-password")).toEqual([
       { newPassword: "demo1234" },
@@ -456,13 +464,13 @@ describe("weeks", () => {
   test("a new week is sent with the typed local time and one link per line", async () => {
     openPanel("weeks");
     mock.onPost("/api/admin/weeks").reply(201, { _id: "w6", week_number: 6 });
-    await click("Add a week");
+    await click("Add week");
     await userEvent.type(screen.getByLabelText("Title"), "Weather");
     fireEvent.change(screen.getByLabelText(/^Deadline/), {
       target: { value: "2026-03-01T23:59" },
     });
     await userEvent.type(
-      screen.getByLabelText(/^Resources/),
+      screen.getByLabelText(/^Helpful links/),
       "https://a.test/x,y\n\nhttps://b.test",
     );
     await click("Save");
@@ -483,9 +491,16 @@ describe("weeks", () => {
   test("a second week cannot be turned on, because the server allows one", async () => {
     openPanel("weeks");
     await click("Edit Week 3: Expense tracker");
-    const active = screen.getByLabelText("This week's challenge");
+    const active = screen.getByLabelText("Active");
     expect(active).toBeDisabled();
-    expect(active).toHaveAccessibleDescription(/Now it is Week 4: Reading list/);
+    expect(active).toHaveAccessibleDescription(/Turn off Week 4: Reading list first/);
+  });
+
+  test("an active week after its deadline is marked", async () => {
+    openPanel("weeks", {
+      "/api/weeks": [{ ...week4, deadlineDate: "2020-01-01T10:00:00Z" }],
+    });
+    expect(await screen.findByText("Active, but closed")).toBeInTheDocument();
   });
 
   test("closing a form with typed text asks first", async () => {
@@ -496,6 +511,21 @@ describe("weeks", () => {
     expect(await button("Keep editing")).toHaveFocus();
     await click("Keep editing");
     expect(screen.getByLabelText("Title")).toHaveValue("Expense tracker two");
+  });
+});
+
+describe("topics", () => {
+  test("a new topic gets its key from the name, an old one keeps its key", async () => {
+    openPanel("milestones");
+    mock.onPost("/api/admin/milestones/categories").reply(201, category);
+    await click("Add topic");
+    await userEvent.type(screen.getByLabelText("Name"), "Data & AI");
+    await click("Save");
+    await waitFor(() =>
+      expect(sent("post", "/api/admin/milestones/categories")[0]).toMatchObject(
+        { name: "Data & AI", key: "data-ai" },
+      ),
+    );
   });
 });
 

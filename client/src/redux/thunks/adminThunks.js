@@ -1,5 +1,10 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { adminApi, milestonesApi, weeksApi, feedbackApi } from "../../config/api";
+import {
+  adminApi,
+  milestonesApi,
+  weeksApi,
+  feedbackApi,
+} from "../../config/api";
 
 // normalizedMessage tells an admin what to do when the server sent no reason,
 // for example without a connection or after too many requests.
@@ -13,9 +18,7 @@ export const fetchAdminWeeks = createAsyncThunk(
       const response = await weeksApi.getWeeks();
       return response.data;
     } catch (error) {
-      return thunkApi.rejectWithValue(
-        reasonOf(error, "Failed to fetch weeks"),
-      );
+      return thunkApi.rejectWithValue(reasonOf(error, "Failed to fetch weeks"));
     }
   },
 );
@@ -27,9 +30,7 @@ export const fetchAdminWeekById = createAsyncThunk(
       const response = await weeksApi.getWeekById(id);
       return response.data;
     } catch (error) {
-      return thunkApi.rejectWithValue(
-        reasonOf(error, "Failed to fetch week"),
-      );
+      return thunkApi.rejectWithValue(reasonOf(error, "Failed to fetch week"));
     }
   },
 );
@@ -41,9 +42,7 @@ export const createAdminWeek = createAsyncThunk(
       const response = await adminApi.createWeek(payload);
       return response.data;
     } catch (error) {
-      return thunkApi.rejectWithValue(
-        reasonOf(error, "Failed to create week"),
-      );
+      return thunkApi.rejectWithValue(reasonOf(error, "Failed to create week"));
     }
   },
 );
@@ -55,9 +54,7 @@ export const updateAdminWeek = createAsyncThunk(
       const response = await adminApi.updateWeek(id, payload);
       return response.data;
     } catch (error) {
-      return thunkApi.rejectWithValue(
-        reasonOf(error, "Failed to update week"),
-      );
+      return thunkApi.rejectWithValue(reasonOf(error, "Failed to update week"));
     }
   },
 );
@@ -69,9 +66,7 @@ export const deleteAdminWeek = createAsyncThunk(
       await adminApi.deleteWeek(id);
       return id;
     } catch (error) {
-      return thunkApi.rejectWithValue(
-        reasonOf(error, "Failed to delete week"),
-      );
+      return thunkApi.rejectWithValue(reasonOf(error, "Failed to delete week"));
     }
   },
 );
@@ -83,9 +78,7 @@ export const fetchAdminUsers = createAsyncThunk(
       const response = await adminApi.getUsers();
       return response.data;
     } catch (error) {
-      return thunkApi.rejectWithValue(
-        reasonOf(error, "Failed to fetch users"),
-      );
+      return thunkApi.rejectWithValue(reasonOf(error, "Failed to fetch users"));
     }
   },
 );
@@ -97,9 +90,7 @@ export const createAdminUser = createAsyncThunk(
       const response = await adminApi.createUser(payload);
       return response.data;
     } catch (error) {
-      return thunkApi.rejectWithValue(
-        reasonOf(error, "Failed to create user"),
-      );
+      return thunkApi.rejectWithValue(reasonOf(error, "Failed to create user"));
     }
   },
 );
@@ -111,9 +102,7 @@ export const updateAdminUser = createAsyncThunk(
       const response = await adminApi.updateUser(id, payload);
       return response.data;
     } catch (error) {
-      return thunkApi.rejectWithValue(
-        reasonOf(error, "Failed to update user"),
-      );
+      return thunkApi.rejectWithValue(reasonOf(error, "Failed to update user"));
     }
   },
 );
@@ -139,9 +128,7 @@ export const deleteAdminUser = createAsyncThunk(
       await adminApi.deleteUser(id);
       return id;
     } catch (error) {
-      return thunkApi.rejectWithValue(
-        reasonOf(error, "Failed to delete user"),
-      );
+      return thunkApi.rejectWithValue(reasonOf(error, "Failed to delete user"));
     }
   },
 );
@@ -183,20 +170,6 @@ export const exportAdminSubmissions = createAsyncThunk(
     } catch (error) {
       return thunkApi.rejectWithValue(
         reasonOf(error, "Failed to export submissions"),
-      );
-    }
-  },
-);
-
-export const fetchAdminStats = createAsyncThunk(
-  "admin/fetchStats",
-  async (_, thunkApi) => {
-    try {
-      const response = await adminApi.getStats();
-      return response.data;
-    } catch (error) {
-      return thunkApi.rejectWithValue(
-        reasonOf(error, "Failed to fetch stats"),
       );
     }
   },
@@ -248,7 +221,8 @@ export const createAdminMilestoneCategory = createAsyncThunk(
   "admin/createMilestoneCategory",
   async (payload, thunkApi) => {
     try {
-      const response = await milestonesApi.adminCreateMilestoneCategory(payload);
+      const response =
+        await milestonesApi.adminCreateMilestoneCategory(payload);
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
@@ -262,7 +236,10 @@ export const updateAdminMilestoneCategory = createAsyncThunk(
   "admin/updateMilestoneCategory",
   async ({ id, payload }, thunkApi) => {
     try {
-      const response = await milestonesApi.adminUpdateMilestoneCategory(id, payload);
+      const response = await milestonesApi.adminUpdateMilestoneCategory(
+        id,
+        payload,
+      );
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
@@ -318,7 +295,10 @@ export const updateAdminMilestoneLevel = createAsyncThunk(
   "admin/updateMilestoneLevel",
   async ({ id, payload }, thunkApi) => {
     try {
-      const response = await milestonesApi.adminUpdateMilestoneLevel(id, payload);
+      const response = await milestonesApi.adminUpdateMilestoneLevel(
+        id,
+        payload,
+      );
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
@@ -360,7 +340,8 @@ export const createAdminMilestoneChallenge = createAsyncThunk(
   "admin/createMilestoneChallenge",
   async (payload, thunkApi) => {
     try {
-      const response = await milestonesApi.adminCreateMilestoneChallenge(payload);
+      const response =
+        await milestonesApi.adminCreateMilestoneChallenge(payload);
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
@@ -374,7 +355,10 @@ export const updateAdminMilestoneChallenge = createAsyncThunk(
   "admin/updateMilestoneChallenge",
   async ({ id, payload }, thunkApi) => {
     try {
-      const response = await milestonesApi.adminUpdateMilestoneChallenge(id, payload);
+      const response = await milestonesApi.adminUpdateMilestoneChallenge(
+        id,
+        payload,
+      );
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(
@@ -416,7 +400,10 @@ export const updateAdminMilestoneSubmissionStatus = createAsyncThunk(
   "admin/updateMilestoneSubmissionStatus",
   async ({ id, payload }, thunkApi) => {
     try {
-      const response = await milestonesApi.adminUpdateMilestoneSubmissionStatus(id, payload);
+      const response = await milestonesApi.adminUpdateMilestoneSubmissionStatus(
+        id,
+        payload,
+      );
       return response.data;
     } catch (error) {
       return thunkApi.rejectWithValue(

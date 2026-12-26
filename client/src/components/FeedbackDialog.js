@@ -69,14 +69,11 @@ const FeedbackDialog = () => {
         </div>
       ) : (
         <form onSubmit={handleSubmit} noValidate className="space-y-5">
-          <p>
-            Found a bug, or have an idea? Tell us. You do not need an account.
-            We also get the address of the page you are on.
-          </p>
+          <p>We also get the address of the page you are on.</p>
           <Field
             as="select"
             name="category"
-            label="What is it about?"
+            label="Category"
             value={form.category}
             onChange={change}
           >
@@ -87,7 +84,7 @@ const FeedbackDialog = () => {
           <Field
             as="textarea"
             name="message"
-            label="Your message"
+            label="Message"
             value={form.message}
             onChange={change}
             maxLength={MAX_MESSAGE}
@@ -97,7 +94,7 @@ const FeedbackDialog = () => {
           <Field
             type="email"
             name="email"
-            label="Your email"
+            label="Email"
             optional
             hint="Only if you want an answer."
             autoComplete="email"

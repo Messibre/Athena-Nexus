@@ -7,7 +7,7 @@ import {
 import { Field } from "../ui";
 import FormDialog from "./FormDialog";
 import MembersField, { membersToSend, toMemberRows } from "./MembersField";
-import { PASSWORD_HINT, passwordError } from "./password";
+import { passwordHint, passwordError } from "../../utils/password";
 import { teamName } from "./records";
 
 const emailError = (value) =>
@@ -32,7 +32,9 @@ const TeamForm = ({ team, onSaved, onClose }) => {
     Object.fromEntries(
       Object.entries({
         username:
-          isNew && !values.username.trim() && "Write a username to log in with.",
+          isNew &&
+          !values.username.trim() &&
+          "Write a username to log in with.",
         password: isNew && passwordError(values.password),
         email: emailError(values.email),
         contactEmail: emailError(values.contactEmail),
@@ -57,7 +59,7 @@ const TeamForm = ({ team, onSaved, onClose }) => {
 
   return (
     <FormDialog
-      title={isNew ? "Add a team" : `Edit ${teamName(team)}`}
+      title={isNew ? "Add team" : `Edit ${teamName(team)}`}
       initial={initial}
       validate={validate}
       onSave={save}
@@ -71,14 +73,14 @@ const TeamForm = ({ team, onSaved, onClose }) => {
                 <Field
                   {...field("username")}
                   label="Username"
-                  hint="The team logs in with it. It cannot change later."
+                  hint="It cannot change later."
                   autoComplete="off"
                   data-autofocus
                 />
                 <Field
                   {...field("password")}
                   label="Password"
-                  hint={PASSWORD_HINT}
+                  hint={passwordHint}
                   autoComplete="off"
                   spellCheck={false}
                 />
@@ -91,18 +93,12 @@ const TeamForm = ({ team, onSaved, onClose }) => {
                 disabled
               />
             )}
-            <Field
-              {...field("displayName")}
-              label="Team name"
-              hint="Shown on the site. Empty means the username."
-              optional
-            />
+            <Field {...field("displayName")} label="Team name" optional />
             <Field {...field("email")} type="email" label="Email" optional />
             <Field
               {...field("contactEmail")}
               type="email"
               label="Contact email"
-              hint="Empty means the same as the email."
               optional
             />
           </div>

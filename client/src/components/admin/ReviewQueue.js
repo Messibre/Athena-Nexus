@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import useUrlState from "../../utils/useUrlState";
 import { Button, EmptyState, Field } from "../ui";
 import { RowList, SectionHeader } from "./parts";
 import { matches, plural, timeOf } from "./records";
@@ -23,9 +24,13 @@ const ReviewQueue = ({
   notice,
   onReview,
 }) => {
-  const [status, setStatus] = useState("pending");
-  const [group, setGroup] = useState("");
-  const [search, setSearch] = useState("");
+  const [filters, setFilters] = useUrlState({
+    status: "pending",
+    group: "",
+    search: "",
+  });
+  const { status, group, search } = filters;
+  const change = (patch) => setFilters({ ...filters, ...patch });
   // Reviewed items stay where they are until the status filter changes, so
   // nothing jumps under the pointer and a wrong click is easy to take back.
   const [kept, setKept] = useState(() => new Set());
@@ -43,16 +48,15 @@ const ReviewQueue = ({
         (!group || item.group === group) &&
         matches(search, item.team, item.username, item.place, item.description),
     )
-    .sort(
-      (a, b) =>
-        (lastTouched(a) - lastTouched(b)) * (oldestFirst ? 1 : -1),
-    );
+    .sort((a, b) => (lastTouched(a) - lastTouched(b)) * (oldestFirst ? 1 : -1));
   const waiting = items.filter((item) => item.status === "pending").length;
-  const waitingHere = visible.filter((item) => item.status === "pending").length;
+  const waitingHere = visible.filter(
+    (item) => item.status === "pending",
+  ).length;
   const filtered = Boolean(group || search.trim());
 
   const showStatus = (next) => {
-    setStatus(next);
+    change({ status: next });
     setKept(new Set());
   };
 
@@ -63,8 +67,7 @@ const ReviewQueue = ({
   };
 
   const clearFilters = () => {
-    setGroup("");
-    setSearch("");
+    change({ group: "", search: "" });
     summaryRef.current.focus();
   };
 
@@ -89,19 +92,15 @@ const ReviewQueue = ({
 
   const summary = () => {
     if (!oldestFirst) {
-      return `${plural(visible.length, "submission")}, ${status === "rejected" && items.some(({ changedAt }) => changedAt) ? "latest change" : "newest"} first.`;
+      return `${plural(visible.length, "submission")}, ${status === "rejected" && items.some(({ changedAt }) => changedAt) ? "latest change" : "newest"} first`;
     }
-    if (waitingHere) return `${waitingHere} waiting, oldest first.`;
-    return waiting ? "Nothing else is waiting here." : "Nothing is waiting.";
+    if (waitingHere) return `${waitingHere} waiting, oldest first`;
+    return waiting ? "Nothing else is waiting here" : "";
   };
 
   const empty = () => {
     if (!items.length) {
-      return (
-        <EmptyState title="No submissions yet">
-          When a team sends a project, you find it here.
-        </EmptyState>
-      );
+      return <EmptyState title="No submissions yet" />;
     }
     if (oldestFirst && !waiting) {
       return (
@@ -112,9 +111,7 @@ const ReviewQueue = ({
               Show all submissions
             </Button>
           }
-        >
-          When a team sends a project, you find it here.
-        </EmptyState>
+        />
       );
     }
     return (
@@ -123,15 +120,11 @@ const ReviewQueue = ({
         action={
           filtered && (
             <Button variant="secondary" onClick={clearFilters}>
-              Clear the filters
+              Clear filters
             </Button>
           )
         }
-      >
-        {filtered
-          ? "Try another word, or clear the filters."
-          : "There are no submissions with this status."}
-      </EmptyState>
+      />
     );
   };
 
@@ -139,25 +132,23 @@ const ReviewQueue = ({
     <>
       <SectionHeader title={title} actions={actions} />
       {notice}
-      <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-[11rem_minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-[13rem_minmax(0,1fr)_minmax(0,1fr)]">
         <Field
           as="select"
-          controlClassName="h-12"
           label="Status"
           value={status}
           onChange={(event) => showStatus(event.target.value)}
         >
-          <option value="pending">Waiting</option>
+          <option value="pending">Waiting for review</option>
           <option value="approved">Approved</option>
           <option value="rejected">Not approved</option>
           <option value="all">All</option>
         </Field>
         <Field
           as="select"
-          controlClassName="h-12"
           label={groupLabel}
           value={group}
-          onChange={(event) => setGroup(event.target.value)}
+          onChange={(event) => change({ group: event.target.value })}
         >
           <option value="">All</option>
           {groups.map(({ id, name }) => (
@@ -168,16 +159,15 @@ const ReviewQueue = ({
         </Field>
         <Field
           type="search"
-          controlClassName="h-12"
           label="Search"
           placeholder="Team or word"
           className="col-span-2 sm:col-span-1"
           value={search}
-          onChange={(event) => setSearch(event.target.value)}
+          onChange={(event) => change({ search: event.target.value })}
         />
       </div>
 
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4 text-muted">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3 text-muted">
         <p
           ref={summaryRef}
           tabIndex={-1}

@@ -288,7 +288,7 @@ test("milestones sends a challenge and remembers where the team stopped", async 
     await field(/github repo/i, /github repo/i),
     "https://github.com/ada/form",
   );
-  await userEvent.type(await field(/notes/i, /notes/i), "First try");
+  await userEvent.type(await field(/description/i, /description/i), "First try");
   await userEvent.click(await submitButton());
 
   await waitFor(() =>

@@ -33,12 +33,7 @@ const stored = [
 
 const PrivacyPolicy = () => (
   <div className="shell pb-20">
-    <PageHeader title="Privacy">
-      <p>
-        We store what your team gives us and what we need to run the site. This
-        page says what that is, and who can see it.
-      </p>
-    </PageHeader>
+    <PageHeader title="Privacy" />
 
     <TextSection title="What we store">
       <dl>
@@ -95,9 +90,8 @@ const PrivacyPolicy = () => (
       <p>
         Your browser also remembers a few things for you: light or dark mode,
         that you logged in here, work you have not sent yet, the last page you
-        opened, where you stopped
-        in the milestones, and which messages you have closed. You can clear
-        them in your browser settings.
+        opened, where you stopped in the milestones, and which messages you have
+        closed. You can clear them in your browser settings.
       </p>
     </TextSection>
 

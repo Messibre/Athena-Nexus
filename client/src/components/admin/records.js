@@ -5,12 +5,6 @@ export const idOf = (ref) => ref?._id || ref || "";
 export const plural = (count, one, many = `${one}s`) =>
   `${count} ${count === 1 ? one : many}`;
 
-export const weekName = (week) => {
-  if (!week?.week_number) return "Week no longer exists";
-  const number = `Week ${week.week_number}`;
-  return week.title ? `${number}: ${week.title}` : number;
-};
-
 export const teamName = (user) =>
   user?.displayName || user?.username || "Team no longer exists";
 

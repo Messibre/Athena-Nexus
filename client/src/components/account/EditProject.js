@@ -8,9 +8,10 @@ import {
 import { formatDateTime, isPast } from "../../utils/dates";
 import DeadlineLine from "./DeadlineLine";
 import ProjectForm from "./ProjectForm";
-import { isOwnProject, userIdOf, weekIdOf, weekName } from "./projects";
+import { isOwnProject, userIdOf, weekIdOf } from "./projects";
 import UnsentText from "./UnsentText";
 import { useLoad } from "./useLoad";
+import { weekName } from "../../utils/weeks";
 
 // This address answers 403 instead of 401 when the login needs a refresh, so the
 // refresh never happens. The team's own list does refresh, and has the same project.
@@ -31,7 +32,7 @@ const Message = ({ title, children, action, below }) => (
     <div className="flex flex-wrap gap-3">
       {action}
       <Button to="/dashboard" variant={action ? "secondary" : "primary"}>
-        Open your dashboard
+        Open dashboard
       </Button>
     </div>
     {below}
@@ -40,17 +41,20 @@ const Message = ({ title, children, action, below }) => (
 
 const EditProject = ({ id, user, weeks, onSent }) => {
   const dispatch = useDispatch();
-  const { status, data: project, error, retry } = useLoad(() =>
-    loadProject(dispatch, id),
-  );
+  const {
+    status,
+    data: project,
+    error,
+    retry,
+  } = useLoad(() => loadProject(dispatch, id));
 
   if (status === "loading") {
-    return <Loading label="Opening your project" className="min-h-[70vh]" />;
+    return <Loading label="Opening your project" shape="page" />;
   }
   if (error === "Submission not found") {
     return (
       <Message title="We could not find this project">
-        It may have been removed, or the link is not complete.
+        The link may be old or not complete.
       </Message>
     );
   }
@@ -70,7 +74,7 @@ const EditProject = ({ id, user, weeks, onSent }) => {
         title="We could not open your project"
         action={<Button onClick={retry}>Try again</Button>}
       >
-        Your project is safe. Check your connection and try again.
+        Check your connection, then try again.
       </Message>
     );
   }
@@ -98,9 +102,7 @@ const EditProject = ({ id, user, weeks, onSent }) => {
   return (
     <div className="shell pb-20">
       <PageHeader
-        title={
-          project.status === "rejected" ? "Fix your project" : "Edit your project"
-        }
+        title={`${project.status === "rejected" ? "Fix" : "Edit"} project for ${weekName(week)}`}
       >
         <DeadlineLine week={week} />
       </PageHeader>
@@ -108,9 +110,7 @@ const EditProject = ({ id, user, weeks, onSent }) => {
         userId={userIdOf(user)}
         week={week}
         project={project}
-        onSent={(saved) =>
-          onSent({ week, status: saved?.status, edited: true })
-        }
+        onSent={(saved) => onSent({ status: saved?.status, edited: true })}
       />
     </div>
   );

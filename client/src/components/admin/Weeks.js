@@ -5,7 +5,7 @@ import {
   selectAdminWeeks,
 } from "../../redux/selectors/adminSelectors";
 import { deleteAdminWeek } from "../../redux/thunks/adminThunks";
-import { formatDate } from "../../utils/dates";
+import { formatDate, isPast } from "../../utils/dates";
 import { Button, EmptyState, StatusTag } from "../ui";
 import DeleteDialog from "./DeleteDialog";
 import {
@@ -15,8 +15,9 @@ import {
   SectionHeader,
   rowClass,
 } from "./parts";
-import { idOf, plural, weekName } from "./records";
+import { idOf, plural } from "./records";
 import WeekForm from "./WeekForm";
+import { weekName } from "../../utils/weeks";
 
 const datesOf = ({ startDate, deadlineDate }) => {
   const start = formatDate(startDate);
@@ -48,7 +49,7 @@ const Weeks = () => {
     <>
       <SectionHeader
         title="Weeks"
-        actions={<Button onClick={() => setEditing({})}>Add a week</Button>}
+        actions={<Button onClick={() => setEditing({})}>Add week</Button>}
       />
       <DoneNotice onClose={() => setDone("")}>{done}</DoneNotice>
 
@@ -67,9 +68,12 @@ const Weeks = () => {
                 </p>
               </div>
               <div>
-                {week.isActive && (
-                  <StatusTag label="This week" tone="text-ok" mark="full" />
-                )}
+                {week.isActive &&
+                  (isPast(week.deadlineDate) ? (
+                    <StatusTag label="Active, but closed" tone="text-wait" />
+                  ) : (
+                    <StatusTag label="Active" tone="text-ok" />
+                  ))}
               </div>
               <RowActions
                 name={weekName(week)}
@@ -80,10 +84,7 @@ const Weeks = () => {
           )}
         </RowList>
       ) : (
-        <EmptyState title="No weeks yet">
-          Add the first week. Then edit it to make it this week&apos;s
-          challenge.
-        </EmptyState>
+        <EmptyState title="No weeks yet" />
       )}
 
       {editing && (
@@ -107,7 +108,7 @@ const Weeks = () => {
           onDelete={remove}
           onClose={() => setDeleting(null)}
         >
-          This removes the week with its description, dates and resources. No
+          This removes the week with its description, dates and helpful links. No
           team has sent a project for it. You cannot undo this.
         </DeleteDialog>
       )}

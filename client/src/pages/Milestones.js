@@ -12,7 +12,6 @@ import {
   PageHeader,
 } from "../components/ui";
 
-
 // Shows how a list is loading, or why there is nothing in it.
 const NoItems = ({ load, loadingLabel, errorTitle, children }) => {
   if (load.status === "failed") {
@@ -27,7 +26,11 @@ const NoItems = ({ load, loadingLabel, errorTitle, children }) => {
       </Notice>
     );
   }
-  return load.status === "ready" ? children : <Loading label={loadingLabel} />;
+  return load.status === "ready" ? (
+    children
+  ) : (
+    <Loading label={loadingLabel} shape="split" className="mt-6" />
+  );
 };
 
 const Milestones = () => {
@@ -73,13 +76,11 @@ const Milestones = () => {
   }, [phoneDetail]);
 
   return (
-    <div className="shell-wide pb-20">
+    <div className="shell pb-20">
       <PageHeader
         title="Milestones"
         className={phoneDetail ? "max-md:sr-only" : ""}
-      >
-        Pick a topic, go through its levels and send in your work for review.
-      </PageHeader>
+      />
 
       {categories.length > 0 ? (
         <div className={onlyInList}>
@@ -105,9 +106,7 @@ const Milestones = () => {
           <EmptyState
             title="No milestones yet"
             action={<Button to="/challenges">See the weekly challenge</Button>}
-          >
-            The topics appear here when we post them.
-          </EmptyState>
+          ></EmptyState>
         </NoItems>
       )}
 
@@ -118,14 +117,13 @@ const Milestones = () => {
           errorTitle="We could not load the levels"
         >
           <EmptyState title={`Nothing in ${category?.name} yet`}>
-            The levels appear here when we post them. Until then, pick another
-            topic above.
+            Pick another topic above.
           </EmptyState>
         </NoItems>
       )}
 
       {levels.length > 0 && (
-        <div className="mt-8 md:grid md:grid-cols-[17rem_minmax(0,1fr)] md:gap-10 lg:grid-cols-[22rem_minmax(0,38rem)] lg:gap-24">
+        <div className="mt-6 md:grid md:grid-cols-[17rem_minmax(0,1fr)] md:gap-10 lg:grid-cols-[22rem_minmax(0,1fr)] lg:gap-16">
           <div ref={outlineRef} className={onlyInList}>
             <MilestoneOutline
               levels={levels}

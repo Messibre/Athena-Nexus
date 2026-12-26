@@ -8,12 +8,20 @@ import { Field } from "../ui";
 import FormDialog from "./FormDialog";
 import { CheckField } from "./parts";
 
+// The server wants a unique key for every topic. Nobody sees it, so it is made
+// from the name.
+const keyFrom = (name) =>
+  name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") || `topic-${Date.now()}`;
+
 const CategoryForm = ({ category, onSaved, onClose }) => {
   const dispatch = useDispatch();
   const isNew = !category._id;
 
   const initial = {
-    key: category.key || "",
     name: category.name || "",
     description: category.description || "",
     order: String(category.order ?? ""),
@@ -21,26 +29,32 @@ const CategoryForm = ({ category, onSaved, onClose }) => {
   };
 
   const validate = (values) => ({
-    ...(!values.name.trim() && { name: "Give the category a name." }),
-    ...(!values.key.trim() && { key: "Write a short key, like frontend." }),
+    ...(!values.name.trim() && { name: "Give the topic a name." }),
   });
 
   const save = async (values) => {
     const payload = {
       ...values,
+      key: category.key || keyFrom(values.name),
       order: values.order ? parseInt(values.order, 10) : 0,
     };
     const record = await dispatch(
       isNew
         ? createAdminMilestoneCategory(payload)
         : updateAdminMilestoneCategory({ id: category._id, payload }),
-    ).unwrap();
+    )
+      .unwrap()
+      .catch((reason) => {
+        throw /key already exists/i.test(reason)
+          ? "There is already a topic with this name."
+          : reason;
+      });
     onSaved(record, `${payload.name} is saved.`);
   };
 
   return (
     <FormDialog
-      title={isNew ? "Add a category" : `Edit ${category.name}`}
+      title={isNew ? "Add topic" : `Edit ${category.name}`}
       initial={initial}
       validate={validate}
       onSave={save}
@@ -60,23 +74,16 @@ const CategoryForm = ({ category, onSaved, onClose }) => {
             label="Description"
             optional
           />
-          <div className="grid gap-6 sm:grid-cols-2">
-            <Field
-              {...field("key")}
-              label="Key"
-              hint="A short name without spaces. No two categories share one."
-            />
-            <Field
-              {...field("order")}
-              type="number"
-              label="Place in the list"
-              hint="Lower numbers come first."
-              optional
-            />
-          </div>
+          <Field
+            {...field("order")}
+            type="number"
+            label="Place in the list"
+            hint="Lower numbers come first."
+            className="max-w-[12rem]"
+            optional
+          />
           <CheckField
             label="Teams can see it"
-            hint="Turn this off to hide the category and keep everything in it."
             checked={values.isActive}
             onChange={(checked) => set("isActive", checked)}
           />

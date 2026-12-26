@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 import OutLink from "../components/explore/OutLink";
 import WeekAction from "../components/explore/WeekAction";
 import WeekList from "../components/explore/WeekList";
@@ -35,7 +36,9 @@ const Challenges = () => {
   const account = useAccount();
   const allWeeks = useSelector(selectWeeks);
   const mySubmissions = useSelector(selectMySubmissions);
-  const [chosenId, setChosenId] = useState(null);
+  const [params] = useSearchParams();
+  const chosenId = params.get("week");
+  const previousId = useRef(chosenId);
   const weekRef = useRef(null);
 
   const loadWeeks = useRequest("weeks", fetchWeeks);
@@ -48,9 +51,7 @@ const Challenges = () => {
     () => [...allWeeks].sort((a, b) => b.week_number - a.week_number),
     [allWeeks],
   );
-  const start = firstWeek(weeks);
-  const week = weeks.find(({ _id }) => _id === chosenId) || start;
-  const chosePastWeek = Boolean(week) && week !== start;
+  const week = weeks.find(({ _id }) => _id === chosenId) || firstWeek(weeks);
 
   const submissionFor = (weekId) =>
     mine.status === "ready"
@@ -59,29 +60,17 @@ const Challenges = () => {
         )
       : undefined;
 
-  const showWeek = (weekId) => {
-    setChosenId(weekId);
+  useEffect(() => {
+    if (previousId.current === chosenId) return;
+    previousId.current = chosenId;
     window.scrollTo(0, 0);
     weekRef.current?.focus({ preventScroll: true });
-  };
-
-  useEffect(() => {
-    const onMobileBack = (event) => {
-      if (window.innerWidth >= 768 || !chosePastWeek) return;
-      showWeek(null);
-      event.preventDefault();
-    };
-
-    window.addEventListener("app:mobile-back", onMobileBack);
-    return () => window.removeEventListener("app:mobile-back", onMobileBack);
-  }, [chosePastWeek]);
+  }, [chosenId]);
 
   if (!week) {
     return (
-      <div className="shell-wide pb-20">
-        <PageHeader title="Weekly challenge">
-          One challenge every week, for teams of three.
-        </PageHeader>
+      <div className="shell pb-20">
+        <PageHeader title="Weekly challenge" />
         {loadWeeks.status === "loading" && (
           <Loading label="Loading the challenge" />
         )}
@@ -99,8 +88,7 @@ const Challenges = () => {
             title="No challenge yet"
             action={<Button to="/milestones">Open the milestones</Button>}
           >
-            The next challenge appears here when we post it. Until then, you can
-            learn a topic step by step in the milestones.
+            Until the next one, you can work on a milestone.
           </EmptyState>
         )}
       </div>
@@ -108,7 +96,7 @@ const Challenges = () => {
   }
 
   return (
-    <div className="shell-wide pb-20">
+    <div className="shell pb-20">
       <section
         ref={weekRef}
         tabIndex={-1}
@@ -119,7 +107,7 @@ const Challenges = () => {
           {weekLine(week)}
         </PageHeader>
 
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-24">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
           <div className="lg:order-last">
             <WeekAction
               week={week}
@@ -129,15 +117,14 @@ const Challenges = () => {
             />
           </div>
 
-          <div className="space-y-10 lg:border-t lg:border-line lg:pt-6">
-            <p className="max-w-text whitespace-pre-line text-lg">
-              {week.description ||
-                "This challenge does not have a description yet."}
+          <div className="space-y-8">
+            <p className="max-w-text whitespace-pre-line">
+              {week.description || "No description yet."}
             </p>
             {week.resources?.length > 0 && (
               <div>
                 <h2 className="text-lg font-normal">Helpful links</h2>
-                <ul className="mt-3 space-y-3">
+                <ul className="mt-2 space-y-2">
                   {week.resources.map((resource) => (
                     <li key={resource}>
                       <OutLink href={resource} />
@@ -154,7 +141,6 @@ const Challenges = () => {
         weeks={weeks}
         shownId={week._id}
         submissionFor={submissionFor}
-        onShow={showWeek}
       />
     </div>
   );

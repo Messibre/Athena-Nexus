@@ -10,7 +10,6 @@ import {
   getSubmissions,
   updateSubmissionStatus,
   exportSubmissions,
-  getStats,
 } from "../adminApi";
 import api from "../axios";
 
@@ -103,11 +102,5 @@ describe("adminApi", () => {
     expect(api.get).toHaveBeenCalledWith("/api/admin/submissions/export", {
       responseType: "blob",
     });
-  });
-
-  // Stats
-  test("getStats calls GET /api/admin/stats", () => {
-    getStats();
-    expect(api.get).toHaveBeenCalledWith("/api/admin/stats");
   });
 });

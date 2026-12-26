@@ -45,12 +45,11 @@ const MilestoneQueue = () => {
     <ReviewQueue
       title="Milestone submissions"
       items={items}
-      groupLabel="Category"
+      groupLabel="Topic"
       groups={categories}
       notice={
-        <p className="mb-6 max-w-text">
-          When a team changes work that is not approved, it stays under “Not
-          approved”. The latest change is at the top there.
+        <p className="mb-4">
+          Work that a team changed after a review stays under “Not approved”.
         </p>
       }
       onReview={(id, payload) =>

@@ -130,11 +130,12 @@ const Settings = () => {
         );
       });
     } catch (reason) {
-      const why = typeof reason === "string" ? ` ${reason.replace(/\.$/, "")}.` : "";
+      const why =
+        typeof reason === "string" ? ` ${reason.replace(/\.$/, "")}.` : "";
       flushSync(() =>
         setStatus({
           tone: "text-bad",
-          text: `We could not save your changes.${why} They are still here. Try again.`,
+          text: `We could not save your changes.${why} Try again.`,
         }),
       );
     } finally {
@@ -146,8 +147,7 @@ const Settings = () => {
   return (
     <div className="shell pb-20">
       <PageHeader title="Settings">
-        You log in as <strong>{user.username}</strong>. Everything here belongs
-        to the whole team.
+        You log in as <strong>{user.username}</strong>
       </PageHeader>
 
       <form
@@ -155,47 +155,35 @@ const Settings = () => {
         noValidate
         className="[&_.control]:scroll-mb-48 [&_.control]:scroll-mt-32"
       >
-        <SettingsSection
-          title="Team"
-          intro="Everyone sees your team name in the gallery."
-        >
-          <Field
-            label="Team name"
-            autoComplete="organization"
-            {...field("displayName")}
-          />
-          <Field
-            label="Headline"
-            optional
-            hint="One short line about your team."
-            {...field("headline")}
-          />
-          <Field label="About your team" as="textarea" optional {...field("bio")} />
-          <Field
-            label="Location"
-            optional
-            placeholder="City or country"
-            {...field("location")}
-          />
-          <Field
-            label="Account email"
-            type="email"
-            optional
-            hint="We use it to find your account when you log in with Google or GitHub."
-            autoComplete="email"
-            {...field("email")}
-          />
-          <Field
-            label="Contact email"
-            type="email"
-            optional
-            hint="So we can reach your team."
-            autoComplete="email"
-            {...field("contactEmail")}
-          />
+        <SettingsSection title="Team">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field
+              label="Team name"
+              autoComplete="organization"
+              {...field("displayName")}
+            />
+            <Field label="Location" optional {...field("location")} />
+            <Field
+              label="Account email"
+              type="email"
+              optional
+              hint="For logging in with Google or GitHub."
+              autoComplete="email"
+              {...field("email")}
+            />
+            <Field
+              label="Contact email"
+              type="email"
+              optional
+              autoComplete="email"
+              {...field("contactEmail")}
+            />
+          </div>
+          <Field label="Headline" optional {...field("headline")} />
+          <Field label="About" as="textarea" optional {...field("bio")} />
         </SettingsSection>
 
-        <SettingsSection title="Members" intro="A team is three people.">
+        <SettingsSection title="Members">
           <MemberFields
             members={form.members}
             errors={errors}
@@ -205,55 +193,52 @@ const Settings = () => {
           />
         </SettingsSection>
 
-        <SettingsSection title="Links" intro="Leave empty what you don't have.">
-          {links.map(({ name, label, example }) => (
-            <Field
-              key={name}
-              label={label}
-              type="url"
-              placeholder={example}
-              value={form.socialLinks[name] || ""}
-              onChange={(event) =>
-                change(
-                  {
-                    socialLinks: {
-                      ...form.socialLinks,
-                      [name]: event.target.value,
+        <SettingsSection title="Links">
+          <div className="grid gap-5 sm:grid-cols-2">
+            {links.map(({ name, label, example }) => (
+              <Field
+                key={name}
+                label={label}
+                type="url"
+                placeholder={example}
+                value={form.socialLinks[name] || ""}
+                onChange={(event) =>
+                  change(
+                    {
+                      socialLinks: {
+                        ...form.socialLinks,
+                        [name]: event.target.value,
+                      },
                     },
-                  },
-                  name,
-                )
-              }
-              error={errors[name]}
-            />
-          ))}
-        </SettingsSection>
-
-        <SettingsSection
-          title="Pictures"
-          intro={
-            canUploadPictures()
-              ? "We store your pictures with a service called Cloudinary."
-              : "You can't upload new pictures at the moment. Everything else works."
-          }
-        >
-          <div className="space-y-12">
-            <PictureField
-              label="Profile picture"
-              shape="aspect-square w-40"
-              {...picture("profileImageUrl")}
-            />
-            <PictureField
-              label="Cover picture"
-              shape="aspect-[3/1] w-full"
-              {...picture("coverImageUrl")}
-            />
+                    name,
+                  )
+                }
+                error={errors[name]}
+              />
+            ))}
           </div>
         </SettingsSection>
 
+        {canUploadPictures() && (
+          <SettingsSection title="Pictures">
+            <div className="grid gap-8 sm:grid-cols-2">
+              <PictureField
+                label="Profile picture"
+                shape="mb-3 aspect-square h-32"
+                {...picture("profileImageUrl")}
+              />
+              <PictureField
+                label="Cover picture"
+                shape="mb-3 h-32 w-full"
+                {...picture("coverImageUrl")}
+              />
+            </div>
+          </SettingsSection>
+        )}
+
         <div className="sticky bottom-[var(--notices,0px)] z-10 flex flex-col-reverse items-start gap-x-5 gap-y-2 border-t border-line bg-page py-4 sm:flex-row sm:items-center">
           <Button type="submit" busy={busy} busyLabel="Saving">
-            Save your changes
+            Save changes
           </Button>
           <p
             ref={statusRef}
@@ -266,14 +251,12 @@ const Settings = () => {
         </div>
       </form>
 
-      <div className="mt-10">
-        <SettingsSection
-          title="Password"
-          intro="If you only log in with Google or GitHub, you don't need one."
-        >
-          <ChangePassword username={user.username} />
-        </SettingsSection>
-      </div>
+      <SettingsSection
+        title="Password"
+        intro="If you only log in with Google or GitHub, you don't need one."
+      >
+        <ChangePassword username={user.username} />
+      </SettingsSection>
     </div>
   );
 };

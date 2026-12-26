@@ -6,9 +6,10 @@ import {
   updateAdminSubmissionStatus,
 } from "../../redux/thunks/adminThunks";
 import { Button, Notice } from "../ui";
-import { errorText, idOf, teamName, weekName } from "./records";
+import { errorText, idOf, teamName } from "./records";
 import ReviewQueue from "./ReviewQueue";
 import { downloadCsv, submissionsCsv } from "./submissionsCsv";
+import { weekName } from "../../utils/weeks";
 
 const tagNames = { web: "Web", mobile: "Mobile", uiux: "UI/UX" };
 
@@ -65,7 +66,7 @@ const WeeklyQueue = () => {
       items={items}
       groupLabel="Week"
       groups={weeks}
-      noteHint="The team sees it on its dashboard."
+      noteHint="Shown on the team's dashboard."
       onReview={(id, payload) =>
         dispatch(updateAdminSubmissionStatus({ id, payload })).unwrap()
       }

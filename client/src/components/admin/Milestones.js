@@ -85,7 +85,7 @@ const LevelRow = ({ level, challenges, expanded, onToggle, onOpen }) => {
                 })
               }
             >
-              Add a challenge
+              Add challenge
               <span className="sr-only"> to {levelName(level)}</span>
             </RowButton>
           </RowActions>
@@ -175,8 +175,8 @@ const Milestones = () => {
       name,
       blocked:
         levelsOf(_id).length > 0 &&
-        `This category has ${plural(levelsOf(_id).length, "level")}. Delete the levels first.`,
-      text: "This removes the category and its description. It has no levels. You cannot undo this.",
+        `This topic has ${plural(levelsOf(_id).length, "level")}. Delete the levels first.`,
+      text: "This removes the topic and its description. It has no levels. You cannot undo this.",
       run: deleteAdminMilestoneCategory,
     }),
     level: (level) => {
@@ -200,7 +200,7 @@ const Milestones = () => {
         blocked:
           sent > 0 &&
           `Teams have sent ${plural(sent, "submission")} for this challenge. A challenge with submissions cannot be deleted. You can hide it from teams instead.`,
-        text: "This removes the challenge with its description, requirements, resources and tags. No team has sent work for it. You cannot undo this.",
+        text: "This removes the challenge with its description, requirements, helpful links and tags. No team has submitted work for it. You cannot undo this.",
         run: deleteAdminMilestoneChallenge,
       };
     },
@@ -232,22 +232,15 @@ const Milestones = () => {
         title="Milestones"
         actions={
           <Button onClick={() => openDialog("edit", "category", {})}>
-            Add a category
+            Add topic
           </Button>
         }
-      >
-        A category holds levels. A level holds challenges.
-      </SectionHeader>
+      />
       <DoneNotice onClose={() => setDone("")}>{done}</DoneNotice>
 
-      {!categories.length && (
-        <EmptyState title="No categories yet">
-          Add a category first. Then add levels to it, and challenges to each
-          level.
-        </EmptyState>
-      )}
+      {!categories.length && <EmptyState title="No topics yet" />}
 
-      <div className="space-y-12 pt-4">
+      <div className="space-y-10">
         {sortedCategories.map((category) => {
           const inside = levelsOf(category._id);
           return (
@@ -268,7 +261,7 @@ const Milestones = () => {
                       openDialog("edit", "level", { categoryId: category._id })
                     }
                   >
-                    Add a level
+                    Add level
                     <span className="sr-only"> to {category.name}</span>
                   </RowButton>
                 </RowActions>
@@ -286,10 +279,8 @@ const Milestones = () => {
         })}
 
         {lostLevels.length > 0 && (
-          <section aria-label="Levels without a category">
-            <h2 className="pb-3 text-xl font-light">
-              Levels without a category
-            </h2>
+          <section aria-label="Levels without a topic">
+            <h2 className="pb-3 text-xl font-light">Levels without a topic</h2>
             <ul className="border-b border-line">{lostLevels.map(levelRow)}</ul>
           </section>
         )}

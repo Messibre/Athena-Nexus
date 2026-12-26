@@ -8,15 +8,12 @@ const UnsentText = ({ userId, weekId }) => {
   const { repo, demo, description } = draft.values;
 
   return (
-    <section
-      aria-labelledby="unsent-text"
-      className="mt-10 max-w-text border-t border-line pt-6"
-    >
+    <section aria-labelledby="unsent-text" className="mt-8 max-w-text">
       <h2 id="unsent-text" className="text-xl font-light">
         Your text for this week
       </h2>
       <p className="mt-2 text-muted">
-        You typed this but it was not sent. You can copy it here.
+        You did not submit this. You can copy it.
       </p>
       {[repo, demo, description].filter(Boolean).map((text) => (
         <p key={text} className="mt-3 whitespace-pre-line">

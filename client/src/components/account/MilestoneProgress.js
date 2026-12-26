@@ -2,7 +2,6 @@ import React from "react";
 import { useDispatch } from "react-redux";
 import { Button, Loading, Notice } from "../ui";
 import { fetchMilestoneOverview } from "../../redux/thunks/milestonesThunks";
-import { savePlace } from "../explore/milestonePlace";
 import { useLoad } from "./useLoad";
 
 const width = (part, total) => ({ width: `${(part / total) * 100}%` });
@@ -17,23 +16,16 @@ const reviewed = ({ sent, approved, rejected }) =>
     .map(([count, label]) => `, ${count} ${label}`)
     .join("");
 
-const Topic = ({ topic, userId }) => {
-  const { name, total, sent, approved, next } = topic;
-  const rememberNext = () =>
-    next &&
-    savePlace(userId, {
-      categoryId: topic.categoryId,
-      levelId: next.levelId,
-      challengeId: next.challengeId,
-    });
+const Topic = ({ topic }) => {
+  const { categoryId, name, total, sent, approved, next } = topic;
 
   return (
-    <li className="grid gap-x-8 gap-y-3 border-b border-line py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+    <li className="grid gap-x-8 gap-y-3 border-b border-line py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
       <div className="min-w-0">
-        <h3 className="text-lg font-normal">{name}</h3>
+        <h3 className="font-normal">{name}</h3>
         <div
           aria-hidden="true"
-          className="relative mt-3 h-2 max-w-text overflow-hidden rounded-full bg-line"
+          className="relative my-2 h-2 overflow-hidden rounded-full bg-line"
         >
           <span
             className="absolute inset-y-0 left-0 bg-accent opacity-50"
@@ -44,23 +36,19 @@ const Topic = ({ topic, userId }) => {
             style={width(approved, total)}
           />
         </div>
-        <p className="mt-2">
-          <strong>
-            {sent} of {total} sent
-          </strong>
-          {reviewed(topic)}
+        <p>
+          {sent} of {total} submitted{reviewed(topic)}
         </p>
-        <p className="text-muted">
-          {next
-            ? `Next is level ${next.levelNumber}, ${next.title}`
-            : "You sent every challenge in this topic."}
-        </p>
+        {next && (
+          <p className="text-muted">
+            Next: level {next.levelNumber}, {next.title}
+          </p>
+        )}
       </div>
       {next && (
         <Button
-          to="/milestones"
+          to={`/milestones?topic=${categoryId}&level=${next.levelId}&challenge=${next.challengeId}`}
           variant="secondary"
-          onClick={rememberNext}
           className="justify-self-start"
         >
           Continue<span className="sr-only"> with {name}</span>
@@ -70,38 +58,29 @@ const Topic = ({ topic, userId }) => {
   );
 };
 
-const Progress = ({ topics, userId }) => {
+const Progress = ({ topics }) => {
   const started = topics.filter(({ sent }) => sent > 0);
-  const others = topics.filter(({ sent }) => sent === 0);
-  const names = others.map(({ name }) => name).join(", ");
 
   if (!started.length) {
     return (
-      <>
-        <p className="mt-3 max-w-text">
-          Learn one topic step by step, next to the weekly challenge. You can
-          start with any of these: {names}.
-        </p>
-        <Button to="/milestones" variant="secondary" className="mt-5">
+      <div className="mt-2 space-y-4">
+        <p>Learn one topic step by step.</p>
+        <Button to="/milestones" variant="secondary">
           Pick a topic
         </Button>
-      </>
+      </div>
     );
   }
-
   return (
-    <>
-      <ul className="mt-4 border-t border-line">
-        {started.map((topic) => (
-          <Topic key={topic.categoryId} topic={topic} userId={userId} />
-        ))}
-      </ul>
-      {names && <p className="mt-3 text-muted">Not started yet: {names}</p>}
-    </>
+    <ul className="mt-3 border-t border-line">
+      {started.map((topic) => (
+        <Topic key={topic.categoryId} topic={topic} />
+      ))}
+    </ul>
   );
 };
 
-const MilestoneProgress = ({ userId }) => {
+const MilestoneProgress = () => {
   const dispatch = useDispatch();
   const { status, data, retry } = useLoad(() =>
     dispatch(fetchMilestoneOverview()).unwrap(),
@@ -109,27 +88,30 @@ const MilestoneProgress = ({ userId }) => {
   if (status === "ready" && !data?.length) return null;
 
   return (
-    <section aria-labelledby="milestone-progress" className="mt-16">
-      <h2 id="milestone-progress" className="text-2xl font-extralight">
+    <section aria-labelledby="milestone-progress">
+      <h2 id="milestone-progress" className="text-xl font-light">
         Your milestones
       </h2>
       {status === "loading" && (
-        <Loading label="Loading your milestones" className="min-h-[10rem]" />
+        <Loading
+          label="Loading your milestones"
+          className="mt-3 min-h-[8rem]"
+        />
       )}
       {status === "failed" && (
         <Notice
           tone="bad"
-          className="mt-4"
+          className="mt-3"
           action={
             <Button variant="secondary" onClick={retry}>
               Try again
             </Button>
           }
         >
-          We could not load your milestones. Your work is safe.
+          We could not load your milestones.
         </Notice>
       )}
-      {status === "ready" && <Progress topics={data} userId={userId} />}
+      {status === "ready" && <Progress topics={data} />}
     </section>
   );
 };
